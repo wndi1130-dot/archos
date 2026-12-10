@@ -1,0 +1,22 @@
+[package]
+name = "xlsx_read"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.89"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = { workspace = true, features = ["arbitrary_precision"] }
+sha2.workspace = true
+pytext.workspace = true
+zip = { version = "=9.8.1", default-features = false, features = ["deflate-flate2-zlib-rs", "lzma", "bzip2"] }
+crc32fast = "1.5.5"
+quick-xml = "=0.42.0"
+
+[dev-dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true

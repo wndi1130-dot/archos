@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tools/*"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# 안쪽 크레이트
+pydecimal = { path = "crates/pydecimal" }
+pytext = { path = "crates/pytext" }
+estimate_sheet = { path = "crates/estimate_sheet" }
+xlsx_read = { path = "crates/xlsx_read" }
+xlsx_sheet = { path = "crates/xlsx_sheet" }
+
+# 바깥 크레이트(이유는 PLAN.md 「의존 크레이트」 절)
+num-bigint = "0.5.1"
+serde = { version = "1.0.229", features = ["derive"] }
+# preserve_order: 파이썬 dict처럼 키 차례를 지킨다(결과 키 차례가 데이터 계약이다).
+# float_roundtrip: f64 JSON 왕복 시 1 ULP 이중 반올림 오차로 봉인 해시가 어긋나는 것을 막는다.
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.11.1"
+# 파이썬 3.13의 unicodedata와 같은 유니코드 15.1.0 표를 쓰려고 판을 못 박는다.
+unicode-normalization = "=0.1.23"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+[profile.dev]
+# 디버그 정보를 줄여 빌드 메모리와 D: 사용량을 낮춘다.
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"
+opt-level = 1

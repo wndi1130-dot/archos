@@ -1,0 +1,5 @@
+# 빌드 결과물은 D:/archos_target에 둔다(CARGO_TARGET_DIR). 혹시 여기 생겨도 올리지 않는다.
+/target/
+/dist/
+# 동등성 틀이 돌 때 쓰는 임시 파일
+/parity/.work/

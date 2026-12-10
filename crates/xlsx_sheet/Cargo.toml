@@ -1,0 +1,22 @@
+[package]
+name = "xlsx_sheet"
+version = "0.1.0"
+description = "원본 XLSX 바이트와 지정 시트를 견적 해석 결과로 연결한다"
+edition.workspace = true
+rust-version = "1.89"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+estimate_sheet.workspace = true
+estimate_ledger = {path = "../estimate_ledger"}
+xlsx_read.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+sha2.workspace = true
+
+[lints]
+workspace = true

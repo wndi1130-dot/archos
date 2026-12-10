@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archos.dev/schemas/ccase_v1.schema.json",
+  "title": "ArchOS Construction Change Protocol (CCP) v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "case_id",
+    "project",
+    "title",
+    "created_at",
+    "actor",
+    "official_notice",
+    "previous_hash",
+    "sources",
+    "rule_refs",
+    "pins",
+    "review_state",
+    "case_digest",
+    "signatures"
+  ],
+  "properties": {
+    "format": { "const": "archos-ccase-1" },
+    "case_id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "project": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "actor": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "official_notice": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "previous_hash": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "file_name", "sha256", "byte_size", "media_type"],
+        "properties": {
+          "role": { "enum": ["BEFORE_BOQ", "AFTER_BOQ", "QUOTE", "BEFORE_PLAN", "AFTER_PLAN", "FIELD_PHOTO", "ATTACHMENT"] },
+          "file_name": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "byte_size": { "type": "integer", "minimum": 0 },
+          "media_type": { "type": "string", "minLength": 1, "maxLength": 128 }
+        }
+      }
+    },
+    "boq_diff": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["before_total", "after_total", "delta_total", "added_count", "removed_count", "changed_count", "unchanged_count", "needs_human_count", "rows"],
+          "properties": {
+            "before_total": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+            "after_total": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+            "delta_total": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+            "added_count": { "type": "integer", "minimum": 0 },
+            "removed_count": { "type": "integer", "minimum": 0 },
+            "changed_count": { "type": "integer", "minimum": 0 },
+            "unchanged_count": { "type": "integer", "minimum": 0 },
+            "needs_human_count": { "type": "integer", "minimum": 0 },
+            "rows": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "rule_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pack_id", "effective_date", "clause_code", "verdict", "note"],
+        "properties": {
+          "pack_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "effective_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "clause_code": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "verdict": { "enum": ["PASS", "WARN", "BLOCK", "NEEDS_HUMAN"] },
+          "note": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pin_id", "sheet_id", "source_sha256", "rev_id", "norm_xy", "remap_state", "memo", "photos"],
+        "properties": {
+          "pin_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "sheet_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "rev_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "norm_xy": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "world_mm": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+            ]
+          },
+          "semantic_anchor": { "type": ["object", "null"] },
+          "remap_state": { "enum": ["ANCHORED_EXACT", "REMAPPED_AUTO", "ORPHANED_NEEDS_REANCHOR"] },
+          "memo": { "type": "string", "maxLength": 1000 },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "media_type", "byte_size", "sha256", "exif_stripped"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+                "media_type": { "enum": ["image/webp", "image/jpeg", "image/png", "image/heic"] },
+                "byte_size": { "type": "integer", "minimum": 1, "maximum": 26214400 },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "exif_stripped": { "const": true }
+              }
+            }
+          }
+        }
+      }
+    },
+    "review_state": { "enum": ["OPEN", "SELECTED", "REJECTED", "WITHDRAWN"] },
+    "decision": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "actor", "decided_at", "reason"],
+          "properties": {
+            "action": { "enum": ["SELECT", "REJECT", "WITHDRAW"] },
+            "actor": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "decided_at": { "type": "string", "format": "date-time" },
+            "reason": { "type": "string", "maxLength": 1000 }
+          }
+        }
+      ]
+    },
+    "case_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "algorithm", "signer", "signed_at", "signature_hex"],
+        "properties": {
+          "key_id": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "algorithm": { "const": "Ed25519" },
+          "signer": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "signed_at": { "type": "string", "format": "date-time" },
+          "signature_hex": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+        }
+      }
+    }
+  }
+}

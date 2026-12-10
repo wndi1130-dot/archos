@@ -1,0 +1,24 @@
+[package]
+name = "arch_reality"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm = "0.10.3"
+arch_schema = { path = "../arch_schema" }
+base64 = "0.23.1"
+getrandom = "0.4.3"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+zeroize = "1.8"
+
+[[bin]]
+name = "arch_svg_synth"
+path = "src/bin/arch_svg_synth.rs"
+
+[lints]
+workspace = true

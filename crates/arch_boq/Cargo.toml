@@ -1,0 +1,20 @@
+[package]
+name = "arch_boq"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arch_schema = { path = "../arch_schema" }
+estimate_sheet.workspace = true
+pydecimal.workspace = true
+pytext.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+xlsx_read.workspace = true
+zip = { version = "=9.8.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[lints]
+workspace = true

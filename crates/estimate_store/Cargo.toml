@@ -1,0 +1,18 @@
+[package]
+name = "estimate_store"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+estimate_ledger = { path = "../estimate_ledger" }
+rusqlite = { version = "=0.43.0", features = ["bundled"] }
+serde_json.workspace = true
+pytext.workspace = true
+same-file = "1.0.6"
+regex-lite = "0.1.9"
+
+[lints]
+workspace = true

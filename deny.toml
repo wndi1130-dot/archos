@@ -1,0 +1,34 @@
+# ArchOS cargo-deny 보안·라이선스·텔레메트리 원천 차단 정책 (Wave 1+)
+# Cargo.lock의 모든 플랫폼 의존성과 개발 의존성을 함께 검사한다.
+
+[licenses]
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+]
+
+# 기존 01b43cc zip 전이 의존성(순수 Rust BZIP2 해제기). 버전 변경 시 재검수.
+[[licenses.exceptions]]
+crate = "libbz2-rs-sys@=0.2.7"
+allow = ["bzip2-1.0.6"]
+
+# Anti-T3-Code 구조적 Zero-Telemetry 강제: 분석·추적·크래시 리포팅 크레이트 전면 금지.
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+deny = [
+    { crate = "sentry", reason = "Zero-Telemetry policy: remote error reporting forbidden" },
+    { crate = "sentry-core", reason = "Zero-Telemetry policy: remote error reporting forbidden" },
+    { crate = "opentelemetry", reason = "Zero-Telemetry policy: telemetry SDK forbidden" },
+    { crate = "opentelemetry-otlp", reason = "Zero-Telemetry policy: telemetry export forbidden" },
+    { crate = "posthog-rs", reason = "Zero-Telemetry policy: analytics forbidden" },
+    { crate = "segment", reason = "Zero-Telemetry policy: analytics forbidden" },
+    { crate = "amplitude", reason = "Zero-Telemetry policy: analytics forbidden" },
+    { crate = "mixpanel", reason = "Zero-Telemetry policy: analytics forbidden" },
+]

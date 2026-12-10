@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><clipPath id="fav-clip"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g clip-path="url(#fav-clip)">
+  <defs>
+    <linearGradient id="c01-bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#353A72"/>
+      <stop offset="55%" stop-color="#1B1D3C"/>
+      <stop offset="100%" stop-color="#111225"/>
+    </linearGradient>
+    <linearGradient id="c01-wall-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8F8F9"/>
+      <stop offset="100%" stop-color="#A6A8FF"/>
+    </linearGradient>
+    <linearGradient id="c01-amber-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE094"/>
+      <stop offset="100%" stop-color="#F0B85C"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#c01-bg-grad)"/>
+  </g>
+
+  <g id="symbol">
+    <!-- Layer 1: Offset Plan A backing plate -->
+    <path d="M 360 212 H 644 V 644 H 212 V 360 H 360 Z" fill="#5E9BFF" fill-opacity="0.38"/>
+
+    <!-- Layer 2: Plan B asymmetric 3-room floorplan walls (min thickness 72px) -->
+    <path d="M 280 280 H 744 V 536 H 544 V 804 H 360 L 280 724 Z M 352 352 V 696 L 388 732 H 472 V 352 Z M 544 352 V 464 H 672 V 352 Z" fill="url(#c01-wall-top)" fill-rule="evenodd"/>
+
+    <!-- Layer 3: Glowing Amber changed room block (min thickness 64px) -->
+    <path d="M 472 464 H 812 V 656 H 472 Z M 540 528 V 592 H 744 V 528 Z" fill="url(#c01-amber-top)" fill-rule="evenodd"/>
+  </g>
+</g></svg>

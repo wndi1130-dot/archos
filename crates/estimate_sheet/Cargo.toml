@@ -1,0 +1,21 @@
+[package]
+name = "estimate_sheet"
+version = "0.1.0"
+description = "내역서 한 시트를 장부 입력 후보로 해석하는 부품(parts_estimate_sheet_20261015/estimate_sheet.py 이식)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pydecimal = { workspace = true }
+pytext = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true

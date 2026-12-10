@@ -1,0 +1,23 @@
+[package]
+name = "parity"
+version = "0.1.0"
+description = "같은 입력을 파이썬 참조 코드와 Rust 코드에 넣어 결과를 바이트로 견주는 동등성 틀"
+edition.workspace = true
+rust-version = "1.89"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+estimate_ledger = { path = "../estimate_ledger" }
+estimate_store = { path = "../estimate_store" }
+xlsx_read.workspace = true
+xlsx_sheet.workspace = true
+estimate_sheet = { workspace = true }
+pydecimal = { workspace = true }
+pytext = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+sha2 = { workspace = true }
+
+[lints]
+workspace = true

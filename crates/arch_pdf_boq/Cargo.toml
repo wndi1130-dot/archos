@@ -1,0 +1,17 @@
+[package]
+name = "arch_pdf_boq"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arch_boq = { path = "../arch_boq" }
+arch_schema = { path = "../arch_schema" }
+pdf_oxide = { version = "0.3.78", default-features = false }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

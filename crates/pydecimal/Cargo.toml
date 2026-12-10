@@ -1,0 +1,19 @@
+[package]
+name = "pydecimal"
+version = "0.1.0"
+description = "파이썬 decimal 모듈 가운데 이 제품이 쓰는 부분을 같은 결과로 옮긴 정확한 10진수"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+num-bigint = { workspace = true }
+pytext = { workspace = true }
+
+[dev-dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+
+[lints]
+workspace = true
