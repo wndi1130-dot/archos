@@ -1,6 +1,6 @@
 //! 동등성 틀: 같은 입력을 파이썬 참조 코드와 Rust 코드에 넣어 결과를 바이트로 견준다.
 //!
-//! 쓰는 법(`rust/` 폴더에서):
+//! 쓰는 법(Cargo 작업 공간 루트에서):
 //!
 //! ```text
 //! cargo run -p parity -j 1 -- [묶음…] [--seed N] [--count N] [--update-golden]
@@ -69,10 +69,21 @@ pub struct Options {
 }
 
 impl Options {
+    fn workspace(&self) -> PathBuf {
+        let nested = self.repo.join("rust");
+        if !self.repo.join("crates/parity/Cargo.toml").is_file()
+            && nested.join("crates/parity/Cargo.toml").is_file()
+        {
+            nested
+        } else {
+            self.repo.clone()
+        }
+    }
+
     /// 파이썬 쪽 드라이버의 경로.
     #[must_use]
     pub fn script(&self, name: &str) -> PathBuf {
-        self.repo.join("rust").join("parity").join("py").join(name)
+        self.workspace().join("parity").join("py").join(name)
     }
 
     /// 파이썬 참조 패키지(견적 해석기) 폴더.
@@ -84,8 +95,7 @@ impl Options {
     /// 크레이트의 골든 파일 경로.
     #[must_use]
     pub fn golden(&self, crate_name: &str, file: &str) -> PathBuf {
-        self.repo
-            .join("rust")
+        self.workspace()
             .join("crates")
             .join(crate_name)
             .join("tests")
@@ -96,11 +106,7 @@ impl Options {
     /// 사람이 손으로 더한 입력 파일들이 있는 폴더.
     #[must_use]
     pub fn cases(&self, suite: &str) -> PathBuf {
-        self.repo
-            .join("rust")
-            .join("parity")
-            .join("cases")
-            .join(suite)
+        self.workspace().join("parity").join("cases").join(suite)
     }
 }
 
@@ -166,21 +172,28 @@ impl Outcome {
     }
 }
 
+fn workspace_root() -> &'static Path {
+    let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    crate_dir.ancestors().nth(2).unwrap_or(crate_dir)
+}
+
 fn default_repo() -> PathBuf {
-    // 이 크레이트는 <저장소>/rust/crates/parity에 있다.
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(3)
-        .map(Path::to_path_buf)
-        .unwrap_or_default()
+    let root = workspace_root();
+    if let Some(parent) = root.parent()
+        && root.ends_with("rust")
+        && parent.join("parts_estimate_sheet_20261015").is_dir()
+    {
+        return parent.to_owned();
+    }
+    root.to_owned()
 }
 
 /// 임시 파일을 두는 기본 폴더: 빌드 결과 폴더(`CARGO_TARGET_DIR`)가 정해져 있으면 그 안,
-/// 아니면 저장소의 `rust/parity/.work`(git이 무시한다).
+/// 아니면 작업 공간의 `parity/.work`(git이 무시한다).
 fn default_work() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(target) => PathBuf::from(target).join("parity-work"),
-        None => default_repo().join("rust").join("parity").join(".work"),
+        None => workspace_root().join("parity/.work"),
     }
 }
 
@@ -374,11 +387,12 @@ mod tests {
         assert_eq!(options.python.program, "py");
         assert_eq!(options.python.leading, ["-3.13"]);
         assert!(!options.update_golden);
-        assert!(options.script("x.py").ends_with("rust/parity/py/x.py"));
+        assert!(options.script("_deadline.py").is_file());
+        assert!(options.cases("xlsx").ends_with("parity/cases/xlsx"));
         assert!(
             options
                 .golden("pytext", "a")
-                .ends_with("rust/crates/pytext/tests/golden/a")
+                .ends_with("crates/pytext/tests/golden/a")
         );
     }
 
