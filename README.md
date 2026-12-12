@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://x.com/rnlwpql1234/status/2131689656492405018">▶ 1분 시연</a></strong> · <a href="#start">샘플 실행</a> · <a href="docs/demo/ArchOS_Glessner.pdf">결과 PDF</a> · <a href="README.en.md">English</a>
+  <strong><a href="https://wndi1130-dot.github.io/archos/">홈페이지</a></strong> · <a href="https://wndi1130-dot.github.io/archos/review.html?sample=1">웹 체험</a> · <a href="https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.2">Windows 시험판</a> · <a href="https://x.com/rnlwpql1234/status/2131689656492405018">1분 시연</a> · <a href="docs/demo/ArchOS_Glessner.pdf">결과 PDF</a> · <a href="README.en.md">English</a>
 </p>
 
 [![ArchOS의 3층 회의실 샘플. 왼쪽에서 증감 항목을 선택하면 오른쪽 평면도에서 해당 위치를 확인할 수 있습니다.](docs/showcase/review.jpg)](docs/showcase/review.jpg)
@@ -24,6 +24,8 @@
 <a id="start"></a>
 
 ## 내 PC에서 샘플 열기
+
+설치 없이 [웹 샘플](https://wndi1130-dot.github.io/archos/review.html?sample=1)을 열거나 [Windows 64비트 시험판](https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.2)을 사용할 수 있습니다. 시험판은 코드 서명이 없습니다. 아래는 소스에서 직접 실행하는 방법입니다.
 
 [Git](https://git-scm.com/downloads)과 [Rust](https://rustup.rs/) 1.89 이상이 있으면 아래 세 줄로 시작할 수 있습니다.
 
@@ -50,7 +52,9 @@ cargo run --release -p arch_web -- --port 8770
 
 발주처에 건넬 **협의용 설명서**에는 확인한 변경 사유와 도면을 싣고, 확인 중인 금액은 따로 표시합니다. 같은 변경에서 나온 칸막이와 도장 비용은 한 건으로 묶어 보여 줍니다.
 
-**[단계별로 따라 하기](docs/demo/README.md)** · [당초 엑셀](docs/demo/before.xlsx) · [변경 엑셀](docs/demo/after.xlsx) · [1층 평면도](docs/demo/A-101_Glessner.pdf) · [완성된 한 장](docs/demo/ArchOS_Glessner.pdf) · [영상 내려받기](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
+**[도면 예제 따라 하기](docs/demo/README.md)** · [당초 엑셀](docs/demo/before.xlsx) · [변경 엑셀](docs/demo/after.xlsx) · [1층 평면도](docs/demo/A-101_Glessner.pdf) · [완성된 한 장](docs/demo/ArchOS_Glessner.pdf) · [영상 내려받기](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
+
+[3층 회의실 웹 샘플 사용법](https://blog.naver.com/anso0928/224513780926)에서 실제 화면을 보며 한 단계씩 따라 할 수 있습니다.
 
 ## 실무에서 쓰는 도구
 
@@ -63,6 +67,10 @@ cargo run --release -p arch_web -- --port 8770
 | 평면도 읽기 | CAD에서 출력한 SVG를 정리하고 실 면적을 계산합니다. |
 
 ### 도면과 단가는 어디에 저장되나요?
+
+웹 버전은 Rust 계산 모듈을 WebAssembly로 실행합니다. 엑셀과 PDF를 서버에 올리지 않습니다. 저장을 선택하면 GitHub Pages의 같은 출처를 쓰는 사이트와 브라우저 저장 공간을 공유할 수 있습니다. 기밀 자료에는 로컬 실행을 권장합니다. 웹 작업대의 **검토 도구**에서 저장 기록을 지울 수 있습니다.
+
+웹 검토 도구에는 편집용 HWPX 요약, 내부 인계표, 회의·판 검색 및 사무소별 PDF 색상 설정이 있습니다. [웹 기능과 제한 사항](docs/web.md)을 확인하세요.
 
 로컬 서버는 `127.0.0.1`에서만 열립니다. 도면과 검토 기록은 현재 브라우저에 저장되며, 앱은 외부 CDN이나 웹 글꼴을 불러오지 않습니다.
 

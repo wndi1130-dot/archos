@@ -2,7 +2,7 @@ name: ArchOS Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**','scripts/build-site.mjs','scripts/*.test.mjs','crates/**','docs/demo/**','docs/showcase/**','Cargo.*','.github/workflows/pages.yml']
+    paths: ['site/**','scripts/build-site.mjs','scripts/check-wasm-site.mjs','scripts/*.test.mjs','crates/**','docs/demo/**','docs/showcase/**','Cargo.*','.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +34,7 @@ jobs:
         run: |
           node scripts/build-site.mjs
           node --test scripts/*.test.mjs
+          node scripts/check-wasm-site.mjs
       - name: Check non-JS visibility
         uses: wndi1130-dot/boteye/action@65099d473c53c915a723d208782406f37441c8ee
         with:

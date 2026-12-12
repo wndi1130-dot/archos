@@ -1,6 +1,6 @@
 # ArchOS 웹 검토 도구
 
-[샘플 열기](https://wndi1130-dot.github.io/archos/review.html?sample=1) · [내 파일로 시작](https://wndi1130-dot.github.io/archos/review.html) · [Windows 시험판](https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.1)
+[샘플 열기](https://wndi1130-dot.github.io/archos/review.html?sample=1) · [내 파일로 시작](https://wndi1130-dot.github.io/archos/review.html) · [Windows 시험판](https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.2)
 
 ## 첫 검토
 
@@ -43,6 +43,7 @@ cargo build --locked --target wasm32-unknown-unknown --release -p arch_wasm_boq 
 wasm-bindgen --target web --out-dir dist/wasm --out-name archos_boq target/wasm32-unknown-unknown/release/arch_wasm_boq.wasm
 node scripts/build-site.mjs
 node --test scripts/*.test.mjs
+node scripts/check-wasm-site.mjs
 ```
 
 빌드 출력은 `dist/pages`입니다. CARGO_TARGET_DIR를 바꿨다면 위 wasm-bindgen 입력 경로도 맞추세요. ES 모듈과 WebAssembly를 지원하는 정적 서버로 여세요. GitHub Actions의 [배포 절차](../.github/workflows/pages.yml)는 소스부터 계산 모듈을 빌드합니다.

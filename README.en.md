@@ -21,6 +21,8 @@
 
 ## Quick start
 
+[Open the browser sample](https://wndi1130-dot.github.io/archos/review.html?sample=1) or [download the unsigned Windows x64 preview](https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.2). Files are processed in your browser. GitHub Pages sites on the same origin may share browser storage. For confidential work, run the local app below.
+
 Install [Git](https://git-scm.com/downloads) and [Rust 1.89 or later](https://rustup.rs/), then run the following commands.
 
 ```sh
