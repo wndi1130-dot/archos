@@ -312,6 +312,7 @@
   const topbarProjectBadge = $("topbar-project-badge");
   if (projectInput && topbarProjectBadge) {
     const syncProjectBadge = () => {
+      if (!$("rv-desk").hidden) return;
       topbarProjectBadge.textContent = projectInput.value.trim() || "PRJ-LOCAL";
     };
     projectInput.addEventListener("input", syncProjectBadge);
@@ -319,9 +320,24 @@
   }
 
   // Tabs (Sidebar Navigation)
+  document.querySelector(".sidebar-nav").setAttribute("aria-orientation","vertical");
   document.querySelectorAll(".tab").forEach((btn) => {
+    btn.id="tab-"+btn.dataset.tab;
+    btn.setAttribute("aria-controls","panel-"+btn.dataset.tab);
+    $("panel-"+btn.dataset.tab).setAttribute("aria-labelledby",btn.id);
+    btn.addEventListener("keydown",e=>{
+      const items=[...document.querySelectorAll(".sidebar-nav .tab")];
+      const i=items.indexOf(btn);
+      const to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:items.length-1}[e.key];
+      if(!Number.isInteger(to))return;
+      e.preventDefault();
+      const next=items[(to+items.length)%items.length];
+      next.focus();
+      if(!narrowViewportMq.matches)next.click();
+    });
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((t) => {
+        t.tabIndex=t===btn?0:-1;
         t.classList.remove("active");
         t.setAttribute("aria-selected", "false");
       });
@@ -330,10 +346,12 @@
       btn.setAttribute("aria-selected", "true");
       $(`panel-${btn.dataset.tab}`).classList.add("active");
       const crumb = $("active-page-title");
+      if(btn.dataset.tab!=="acp")document.querySelector(".trust-pill").lastChild.textContent="로컬 처리";
       if (crumb) {
         crumb.textContent = btn.dataset.title || btn.textContent.trim();
       }
-      setSidebarOpen(false);
+      setSidebarOpen(false,narrowViewportMq.matches&&sidebarEl.classList.contains("open"));
+      window.scrollTo(0,0);
       if (btn.dataset.tab === "acp") {
         if (!state.adaptersData) {
           loadAcpAdapters().catch((e) => showToast(`에이전트 탐색 오류: ${e.message}`));
@@ -348,6 +366,8 @@
   // 1. Health Checker
   // =========================================================================
   function renderHealth(rep) {
+    $("health-current").textContent=state.healthFileBytes?"검산 파일　"+state.healthFileName:"예시 내역서";
+    $("health-to-diff").classList.toggle("hidden",!state.healthFileBytes);
     $("health-result").classList.remove("hidden");
     const mismatch = rep.summary.total_mismatch_delta;
     const hasMismatch = mismatch && mismatch !== "0";
@@ -621,9 +641,6 @@
     if (expectedReadGen !== undefined && expectedReadGen !== state.healthReadGen) return;
     const healthOpGen = ++state.healthOpGen;
     const rollupOpGen = ++state.rollupOpGen;
-    state.healthFileBytes = bytes;
-    state.healthFileName = fileName;
-    updateChatBoqContext();
     clearRollupResults();
     $("health-rollup-body")?.classList.add("hidden");
     const rBadge = $("health-rollup-badge");
@@ -636,6 +653,10 @@
       xlsx_b64: toBase64(bytes),
     });
     if (healthOpGen !== state.healthOpGen) return;
+    state.healthFileBytes = bytes;
+    state.healthFileName = fileName;
+    updateChatBoqContext();
+    resetMaskPreview();
     renderHealth(rep);
     showToast(`검산 완료: ${fileName} (오류 ${rep.summary.error_count}건)`);
     if (rollupOpGen !== state.rollupOpGen) return;
@@ -643,6 +664,7 @@
   }
 
   async function runHealthDemo() {
+    clearHealthInput();
     const readGen = ++state.healthReadGen;
     const healthOpGen = ++state.healthOpGen;
     resetRollupPanel("단일 샘플 (다중시트 샘플 버튼 이용)");
@@ -650,6 +672,7 @@
     if (readGen !== state.healthReadGen || healthOpGen !== state.healthOpGen) return;
     state.healthFileBytes = null;
     state.healthFileName = rep.file_name;
+    resetMaskPreview();
     updateChatBoqContext();
     renderHealth(rep);
     showToast("샘플 공사내역서 검산 완료 (산식 불일치·총계 누락 탐지)");
@@ -657,9 +680,28 @@
 
   $("btn-health-demo").addEventListener("click", () => runHealthDemo().catch((e) => showToast(e.message)));
 
-  async function handleHealthFileSelect(f) {
+  function clearHealthInput() {
+    $("health-result").classList.add("hidden");
     state.healthFileBytes = null;
     state.healthFileName = "";
+    updateChatBoqContext();
+    resetMaskPreview();
+  }
+  $("health-to-diff").addEventListener("click",()=>{
+    if(!state.healthFileBytes||state.pendingFileReads)return;
+    if((state.diffBeforeBytes||state.diffAfterBytes)&&!confirm("현재 비교 파일을 비우고 검산한 파일을 당초 내역서로 사용할까요?"))return;
+    clearDiffState();
+    state.beforeReadGen++;state.afterReadGen++;
+    state.diffBeforeBytes=state.healthFileBytes;state.diffBeforeName=state.healthFileName;
+    state.diffAfterBytes=null;state.diffAfterName="";
+    $("input-diff-before").value="";$("input-diff-after").value="";
+    $("before-file-name").textContent=state.diffBeforeName;
+    $("after-file-name").textContent="변경 내역서를 선택하세요";
+    updateChatBoqContext();$("tab-diff").click();$("input-diff-after").focus();
+  });
+
+  async function handleHealthFileSelect(f) {
+    clearHealthInput();
     state.healthOpGen += 1;
     resetRollupPanel("다중 시트 대기");
     const readGen = ++state.healthReadGen;
@@ -669,17 +711,18 @@
     }
     state.pendingFileReads += 1;
     updateChatBoqContext();
-    let bytes;
     try {
-      bytes = await readFileBytes(f);
+      const bytes = await readFileBytes(f);
+      if (readGen === state.healthReadGen) await runHealthOnBytes(bytes, f.name, readGen);
+    } catch(err) {
+      if(readGen===state.healthReadGen){
+        resetRollupPanel("새 내역서를 확인하세요");
+        throw err;
+      }
     } finally {
       state.pendingFileReads = Math.max(0, state.pendingFileReads - 1);
-      if (readGen !== state.healthReadGen) {
-        updateChatBoqContext();
-      }
+      updateChatBoqContext();
     }
-    if (readGen !== state.healthReadGen) return;
-    await runHealthOnBytes(bytes, f.name, readGen);
   }
 
   $("input-health-file").addEventListener("change", async (e) => {
@@ -693,6 +736,9 @@
   });
 
   const dz = $("health-dropzone");
+  dz.addEventListener("keydown", e => {
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();dz.click();}
+  });
   dz.addEventListener("click", () => $("input-health-file").click());
   dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
   dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
@@ -746,8 +792,10 @@
   }
 
   function clearDiffState() {
+    window.reviewDesk.reset();
     state.diffOpGen += 1;
     state.lastDiff = null;
+    topbarProjectBadge.textContent=projectInput.value.trim()||"PRJ-LOCAL";
     state.lastCcaseText = "";
     $("diff-result").classList.add("hidden");
     $("ccase-card").classList.add("hidden");
@@ -758,6 +806,7 @@
 
   function renderDiff(diff) {
     state.lastDiff = diff;
+    topbarProjectBadge.textContent=diff.project;
     $("diff-result").classList.remove("hidden");
     $("ccase-card").classList.add("hidden");
     const s = diff.summary;
@@ -777,6 +826,7 @@
     `;
     renderDiffRows();
     updateDiffStepper(2);
+    window.reviewDesk.open(diff, !state.diffBeforeBytes);
   }
 
   function renderDiffRows() {
@@ -838,7 +888,7 @@
     const readGen = ++state.beforeReadGen;
     const f = e.target.files?.[0];
     if (!f) {
-      $("before-file-name").textContent = "선택된 파일 없음";
+      $("before-file-name").textContent = "파일을 선택하세요";
       updateChatBoqContext();
       return;
     }
@@ -853,7 +903,7 @@
       $("before-file-name").textContent = f.name;
     } catch (err) {
       if (readGen === state.beforeReadGen) {
-        $("before-file-name").textContent = "선택된 파일 없음";
+        $("before-file-name").textContent = "파일을 선택하세요";
         showToast(`당초 파일 읽기 오류: ${err.message}`);
       }
     } finally {
@@ -869,7 +919,7 @@
     const readGen = ++state.afterReadGen;
     const f = e.target.files?.[0];
     if (!f) {
-      $("after-file-name").textContent = "선택된 파일 없음";
+      $("after-file-name").textContent = "파일을 선택하세요";
       updateChatBoqContext();
       return;
     }
@@ -884,7 +934,7 @@
       $("after-file-name").textContent = f.name;
     } catch (err) {
       if (readGen === state.afterReadGen) {
-        $("after-file-name").textContent = "선택된 파일 없음";
+        $("after-file-name").textContent = "파일을 선택하세요";
         showToast(`변경 파일 읽기 오류: ${err.message}`);
       }
     } finally {
@@ -907,6 +957,8 @@
       state.diffBeforeName = "";
       state.diffAfterBytes = null;
       state.diffAfterName = "";
+      $("input-diff-before").value = "";
+      $("input-diff-after").value = "";
       $("before-file-name").textContent = diff.before_source.file_name + " (샘플)";
       $("after-file-name").textContent = diff.after_source.file_name + " (샘플)";
       updateChatBoqContext();
@@ -1109,8 +1161,25 @@
       .join("");
   }
 
+  const quotePicker=$("quotes-empty");
+  quotePicker.setAttribute("role","button");
+  quotePicker.tabIndex=0;
+  quotePicker.style.cursor="pointer";
+  quotePicker.onclick=()=>$("input-quotes-files").click();
+  quotePicker.onkeydown=e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();quotePicker.click();}
+  };
+
+  let quoteGeneration = 0;
+  function clearQuotes(){
+    $("quotes-empty").classList.remove("hidden");
+    $("quotes-result").classList.add("hidden");
+    return ++quoteGeneration;
+  }
   async function runQuotesDemo() {
+    const request=clearQuotes();
     const rep = await apiJson("/api/v1/demo/quotes", {});
+    if(request!==quoteGeneration)return;
     renderQuotes(rep);
     showToast("3개 업체 견적 정규화 비교 완료 (C건설 누락 공종·B건설 단가 편차 탐지)");
   }
@@ -1118,15 +1187,17 @@
   $("btn-quotes-demo").addEventListener("click", () => runQuotesDemo().catch((e) => showToast(e.message)));
 
   $("input-quotes-files").addEventListener("change", async (e) => {
+    const request=clearQuotes();
     const files = Array.from(e.target.files || []);
-    if (files.length < 2) {
-      showToast("견적 비교에는 최소 2개 파일을 선택해주세요.");
+    if (files.length < 2 || files.length>5) {
+      showToast("견적서 2~5개를 한 번에 선택하세요.");
       return;
     }
     try {
       const vendors = [];
       for (const f of files) {
         const bytes = await readFileBytes(f);
+        if(request!==quoteGeneration)return;
         vendors.push({
           vendor_name: f.name.replace(/\.xlsx$/i, ""),
           file_name: f.name,
@@ -1134,17 +1205,29 @@
         });
       }
       const rep = await apiJson("/api/v1/quotes/level", { vendors });
+      if(request!==quoteGeneration)return;
       renderQuotes(rep);
       showToast(`${vendors.length}개 업체 견적 비교 완료`);
     } catch (err) {
-      showToast(`견적 비교 오류: ${err.message}`);
+      if(request===quoteGeneration)showToast(`견적 비교 오류: ${err.message}`);
     }
   });
 
   // =========================================================================
   // 4. Anti-T3-Code Privacy Firewall Simulator
   // =========================================================================
+  let maskGeneration=0;
+  function resetMaskPreview(){
+    $("firewall-result").classList.add("hidden");
+    $("mask-source").textContent=state.healthFileBytes?"검산한 내역서 · "+state.healthFileName:"예시 내역서 · 검산에서 엑셀을 열면 해당 파일로 바뀝니다.";
+    return ++maskGeneration;
+  }
+  for(const id of ["sel-price-mode","input-custom-firm","chk-quarantine"]){
+    $(id).addEventListener("input",resetMaskPreview);
+  }
+  resetMaskPreview();
   async function runFirewall() {
+    const request=resetMaskPreview();
     const mode = $("sel-price-mode").value;
     const firms = ($("input-custom-firm").value || "")
       .split(",")
@@ -1159,6 +1242,7 @@
       custom_firms: firms,
     };
     const res = await apiJson("/api/v1/firewall/simulate", payload);
+    if(request!==maskGeneration)return;
     $("firewall-result").classList.remove("hidden");
     $("firewall-kpis").innerHTML = `
       <div class="kpi kpi-ok"><div class="kpi-label">치환된 PII 토큰</div><div class="kpi-value">${res.wire.token_count}개</div><div class="kpi-sub">세션 종료 시 메모리 파기</div></div>
@@ -1199,6 +1283,7 @@
   // 5. Construction Bidirectional PDF <-> Excel (arch_pdf_boq)
   // =========================================================================
   function clearPdfArtifacts() {
+    $("pdf-result").classList.add("hidden");
     state.lastExtractedXlsxB64 = null;
     state.lastExtractedXlsxName = "";
     state.lastGeneratedPdfB64 = null;
@@ -1207,6 +1292,7 @@
   }
 
   function updatePdfDownloadButtons() {
+    $("pdf-to-health").classList.toggle("hidden", !state.lastExtractedXlsxB64);
     $("btn-download-extracted-xlsx").classList.toggle("hidden", !state.lastExtractedXlsxB64);
     $("btn-download-generated-pdf").classList.toggle("hidden", !state.lastGeneratedPdfB64);
   }
@@ -1327,6 +1413,7 @@
     state.lastGeneratedPdfName = res.pdf_report?.pdf_file_name || "demo_boq.pdf";
     state.lastExtractedXlsxB64 = res.xlsx_b64 || null;
     state.lastExtractedXlsxName = res.extract_report?.xlsx_file_name || "demo_extracted.xlsx";
+    $("pdf-origin").textContent="예시 파일 · PDF와 엑셀 변환 결과";
     renderPdfExtractResult(res.extract_report, res.pdf_report);
     showToast(
       `PDF↔엑셀 왕복 검증 완료: ${res.extract_report.row_count}행 추출 · 상태 ${res.extract_report.status}`
@@ -1379,10 +1466,11 @@
     state.x2pInputBytes = null;
     state.x2pInputName = "";
     state.x2pSelected = Boolean(f);
+    $("btn-run-excel-to-pdf").textContent=f?"A4 PDF 만들기":"샘플 PDF 만들기";
     if (!f) {
       state.x2pReading = false;
       $("btn-run-excel-to-pdf").disabled = false;
-      $("x2p-input-name").textContent = "선택된 XLSX 없음 (미선택 시 샘플 사용)";
+      $("x2p-input-name").textContent = "파일을 선택하면 내 내역서로 전환됩니다.";
       return;
     }
     state.x2pReading = true;
@@ -1425,6 +1513,7 @@
       if (opGen !== state.pdfOpGen) return;
       state.lastExtractedXlsxB64 = res.xlsx_b64 || null;
       state.lastExtractedXlsxName = res.report?.xlsx_file_name || "extracted.xlsx";
+      $("pdf-origin").textContent="표 추출　"+state.pdfInputName;
       renderPdfExtractResult(res.report, null);
       showToast(`PDF → 엑셀 처리 완료 (${res.report.status})`);
     } catch (err) {
@@ -1456,6 +1545,7 @@
         : { use_demo: true };
       const res = await apiJson("/api/v1/excel/to-pdf", payload);
       if (opGen !== state.pdfOpGen) return;
+      $("pdf-origin").textContent=payload.use_demo?"예시 파일 · A4 출력":"A4 출력　"+state.x2pInputName;
       state.lastGeneratedPdfB64 = res.pdf_b64 || null;
       state.lastGeneratedPdfName = res.report?.pdf_file_name || "boq_print.pdf";
       renderExcelToPdfOnly(res.report);
@@ -1468,6 +1558,13 @@
     }
   });
 
+  $("pdf-to-health").addEventListener("click",async()=>{
+    if(!state.lastExtractedXlsxB64)return;
+    const file=new File([fromBase64ToBlob(state.lastExtractedXlsxB64,"application/octet-stream")],state.lastExtractedXlsxName||"추출.xlsx");
+    $("tab-health").click();
+    try{ await handleHealthFileSelect(file); }
+    catch(e){ showToast("추출한 파일을 검산하지 못했습니다. "+e.message); }
+  });
   $("btn-download-extracted-xlsx").addEventListener("click", () => {
     if (!state.lastExtractedXlsxB64) return;
     downloadBase64File(
@@ -1744,7 +1841,7 @@
     ARCHOS_SANDBOX_MCP: "ArchOS 샌드박스 (로컬 MCP)",
     CODEX_CLI: "Codex CLI (GPT / Sol)",
     CLAUDE_CODE: "Claude Code",
-    OLLAMA_LOCAL: "Ollama (100% 오프라인)",
+    OLLAMA_LOCAL: "Ollama · 로컬 모델",
     OPEN_CODE: "OpenCode (ACP)",
     GEMINI_CLI: "Gemini CLI",
   };
@@ -1753,13 +1850,13 @@
     const el = $("chat-boq-context");
     if (el) {
       if (state.pendingFileReads > 0) {
-        el.textContent = "분석 대상: 선택한 내역서 파일을 읽는 중… (읽기 완료 후 전송 가능)";
+        el.textContent = "내역서 확인 중… 완료되면 질문할 수 있습니다.";
       } else if (state.diffBeforeBytes && state.diffAfterBytes) {
-        el.textContent = `분석 대상: 당초(${state.diffBeforeName}) ↔ 변경(${state.diffAfterName}) A/B 비교 · 외부 인증파일 비접근`;
+        el.textContent = `비교 파일　${state.diffBeforeName} → ${state.diffAfterName}`;
       } else if (state.healthFileBytes && state.healthFileName) {
-        el.textContent = `분석 대상: 업로드된 내역서 (${state.healthFileName}) · 외부 인증파일 비접근 · API 키 환경변수 제거`;
+        el.textContent = `검산 파일　${state.healthFileName}`;
       } else {
-        el.textContent = "분석 대상: 내장 건설 내역서 당초↔변경 샘플 · 외부 인증파일 비접근 · API 키 환경변수 제거";
+        el.textContent = "예시 내역서　·　설계변경이나 검산에서 파일을 먼저 선택할 수 있습니다.";
       }
     }
     const sendBtn = $("btn-chat-send");
@@ -1776,7 +1873,7 @@
     const byKey = new Map((adapters || []).map((a) => [a.adapter, a]));
     for (const opt of Array.from(sel.options)) {
       if (opt.value === "ARCHOS_SANDBOX_MCP") {
-        opt.textContent = "ArchOS 샌드박스 (로컬 MCP · 즉시실행)";
+        opt.textContent = "기본 검산 · 이 PC";
         continue;
       }
       const info = byKey.get(opt.value);
@@ -1853,7 +1950,7 @@
     if (!threads.length) {
       const empty = document.createElement("div");
       empty.className = "chat-thread-empty";
-      empty.textContent = "아직 시작한 스레드가 없습니다. 아래 프롬프트를 입력해 첫 실행을 시작하세요.";
+      empty.textContent = "질문을 보내면 대화가 표시됩니다.";
       listEl.appendChild(empty);
       return;
     }
@@ -1957,15 +2054,15 @@
       const welcome = document.createElement("div");
       welcome.className = "chat-welcome";
       const strong = document.createElement("strong");
-      strong.textContent = "원하는 에이전트를 골라 내역서를 바로 검토하세요";
+      strong.textContent = "어떤 항목을 확인할까요?";
       const p = document.createElement("p");
       p.className = "muted";
       p.textContent =
-        "로컬 ArchOS 샌드박스는 외부 API 쿼터 없이 실제 arch_mcp.exe stdio 프로세스를 기동해 검산·변경안 컴파일러 게이트를 즉시 스트리밍합니다. PC에 로그인된 Codex CLI·Claude Code·Ollama로 전환하면 같은 보안 경계 안에서 바로 대화할 수 있습니다.";
+        "아래 질문을 고르거나 직접 입력하세요. 기본 검산은 이 PC에서 실행됩니다. 외부 AI를 사용하면 전송 전 확인합니다.";
       welcome.appendChild(strong);
       welcome.appendChild(p);
       box.appendChild(welcome);
-      setChatRunStatus("IDLE", `감사 체인 대기 · 동시 실행 상한 ${state.chat.maxConcurrentRuns}건`);
+      setChatRunStatus("IDLE", `질문을 입력하세요`);
       return;
     }
 
@@ -2125,6 +2222,8 @@
     const gateChk = $("chk-chat-gate-demo");
     if (!selAdapter || !selPrice) return;
     const isCloud = ["CLAUDE_CODE", "CODEX_CLI", "OPEN_CODE", "GEMINI_CLI"].includes(selAdapter.value);
+    $("btn-chat-send").textContent=isCloud?"전송 전 확인":"검토 요청";
+    document.querySelector(".trust-pill").lastChild.textContent=isCloud&&$("panel-acp").classList.contains("active")?"외부 AI 선택":"로컬 처리";
     const offOpt = Array.from(selPrice.options).find((o) => o.value === "OFF");
     if (offOpt) {
       offOpt.disabled = isCloud;
@@ -2446,6 +2545,12 @@
     const adapter = $("sel-chat-adapter")?.value || "ARCHOS_SANDBOX_MCP";
     const priceMode = $("sel-chat-price-mode")?.value || "STRICT";
     const modelRaw = ($("input-chat-model")?.value || "").trim();
+    if(["CLAUDE_CODE","CODEX_CLI","OPEN_CODE","GEMINI_CLI"].includes(adapter)){
+      const promptText=["외부 AI에 이번 요청을 보낼까요?",CHAT_ADAPTER_LABELS[adapter],
+        $("chat-boq-context").textContent,priceMode==="STRICT"?"단가 가림":"비율로 바꾼 금액 사용",
+        "질문과 같은 대화의 이전 내용은 가림 없이 전달될 수 있습니다. 민감한 내용은 제거하세요.",prompt].join("\n\n");
+      if(!window.confirm(promptText))return;
+    }
     const hasRealBoq = Boolean(
       state.healthFileBytes || (state.diffBeforeBytes && state.diffAfterBytes)
     );
@@ -2550,7 +2655,7 @@
     renderChatThreads();
     renderChatMessages();
     $("input-chat-prompt")?.focus();
-    showToast("새 에이전트 대화 스레드를 시작합니다.");
+    showToast("새 대화를 시작합니다.");
   });
 
   document.querySelectorAll(".chat-quick-chip").forEach((chip) => {
@@ -2586,6 +2691,8 @@
   }
 
   function clearRealityResult() {
+    $("photo-status").textContent=state.realityPhotoSelected?"선택 사진 · 처리 전":"예시 사진";
+    $("photo-status").className="badge badge-neutral";
     ++state.e2eeVerifyGen;
     state.lastRealityBundle = null;
     $("reality-result").classList.add("hidden");
@@ -2615,7 +2722,7 @@
       rect.setAttribute("y", String(0.20 * 380));
       label.setAttribute("x", String(0.26 * 600 + 12));
       label.setAttribute("y", String(0.20 * 380 + 21));
-      tag.textContent = "SHEET A-103 · REV-B (여백·축척 이동 -> REMAPPED_AUTO)";
+      tag.textContent = "A-103　/　변경 B · 기준점 이동";
       if (state.lastRealityBundle?.rev_b_remap?.remapped_pin?.norm_xy) {
         const rp = state.lastRealityBundle.rev_b_remap.remapped_pin;
         u = rp.norm_xy[0];
@@ -2638,7 +2745,7 @@
       rect.setAttribute("y", String(0.25 * 380));
       label.setAttribute("x", String(0.20 * 600 + 12));
       label.setAttribute("y", String(0.25 * 380 + 21));
-      tag.textContent = "SHEET A-103 · REV-A (18,000 × 12,000 mm)";
+      tag.textContent = "A-103　/　당초 A · 18,000 × 12,000 mm";
       if (state.lastRealityBundle?.rev_a_pin?.world_mm) {
         const wm = state.lastRealityBundle.rev_a_pin.world_mm;
         worldMm = [Math.round(wm[0]), Math.round(wm[1])];
@@ -2648,7 +2755,7 @@
     const py = Math.round(v * 380);
     $("bp-pin-marker").setAttribute("transform", `translate(${px}, ${py})`);
     $("reality-coord-readout").textContent =
-      `Rev ${rev} 핀 좌표: norm_xy=[${u.toFixed(3)}, ${v.toFixed(3)}] · world_mm=[${worldMm[0]}, ${worldMm[1]}] · 3F-CORRIDOR${invariantNote}`;
+      `${rev}안 · 3층 복도　가로 ${worldMm[0].toLocaleString("ko-KR")} mm　세로 ${worldMm[1].toLocaleString("ko-KR")} mm${invariantNote ? "　·　위치 환산" : ""}`;
   }
 
   $("reality-blueprint-svg").addEventListener("click", (e) => {
@@ -2667,10 +2774,8 @@
   });
 
   $("input-reality-memo").addEventListener("input", () => {
-    if (state.lastRealityBundle) {
-      ++state.realityOpGen;
-      clearRealityResult();
-    }
+    ++state.realityOpGen;
+    clearRealityResult();
   });
 
   document.querySelectorAll("#reality-rev-toggle .chip").forEach((c) => {
@@ -2690,10 +2795,12 @@
     state.realityPhotoBytes = null;
     state.realityPhotoName = "";
     state.realityPhotoSelected = Boolean(f);
+    $("photo-status").textContent=f?"사진 읽는 중":"예시 사진";
+    $("btn-run-reality").textContent=f?"선택한 사진으로 만들기":"예시 사진으로 만들기";
     if (!f) {
       state.realityPhotoReading = false;
       $("btn-run-reality").disabled = false;
-      $("reality-photo-name").textContent = "미선택 (EXIF/GPS 카나리 포함 합성 현장 사진 사용)";
+      $("reality-photo-name").textContent = "사진을 선택하면 실제 사진으로 바뀝니다.";
       return;
     }
     state.realityPhotoReading = true;
@@ -2703,10 +2810,12 @@
       const bytes = await readFileBytes(f);
       if (readGen !== state.realityReadGen) return;
       state.realityPhotoBytes = bytes;
+      $("photo-status").textContent="선택 사진 · 처리 전";
       state.realityPhotoName = f.name;
       $("reality-photo-name").textContent = f.name;
     } catch (err) {
       if (readGen !== state.realityReadGen) return;
+      $("photo-status").textContent="사진 읽기 실패";
       $("reality-photo-name").textContent = `읽기 실패: ${err.message}`;
       showToast(`사진 읽기 실패: ${err.message}`);
     } finally {
@@ -2816,11 +2925,13 @@
       photo_b64: state.realityPhotoBytes ? toBase64(state.realityPhotoBytes) : null,
       norm_u: state.realityNormU,
       norm_v: state.realityNormV,
-      memo: $("input-reality-memo").value || "현장 실측 사진 첨부",
+      memo: $("input-reality-memo").value.trim() || (state.realityPhotoBytes?"현장 사진 첨부":"예시 사진 · 위치 확인"),
     };
     const bundle = await apiJson("/api/v1/reality/commit", payload);
     if (opGen !== state.realityOpGen) return;
     state.lastRealityBundle = bundle;
+    $("photo-status").textContent=payload.use_demo?"예시 사진 · 처리 완료":"선택 사진 · 처리 완료";
+    $("photo-status").className="badge badge-ok";
     updateBlueprintVisual();
 
     $("reality-result").classList.remove("hidden");
@@ -3827,7 +3938,7 @@
     }
     const buildGen = ++state.evidenceBuildGen;
     try {
-      const project = ($("input-project-id")?.value || "PRJ-LOCAL").trim() || "PRJ-LOCAL";
+      const project = state.lastDiff?.project || ($("input-project-id")?.value || "PRJ-LOCAL").trim() || "PRJ-LOCAL";
       const payload = {
         project,
         bundle_id: `EVID-${Date.now()}`,
@@ -3965,6 +4076,10 @@
 
   // Global 1-click full demo button (COS P2-04: single-flight guard + bounded concurrency <= 1 semaphore slot)
   $("btn-load-demo").addEventListener("click", async () => {
+    if(state.healthFileBytes||state.diffBeforeBytes||state.diffAfterBytes||state.realityPhotoSelected||state.pdfInputBytes||state.x2pInputBytes){
+      showToast("현재 작업은 유지했습니다. 다른 창에서 전체 샘플을 열거나 메뉴별 샘플을 선택하세요.");
+      return;
+    }
     if (state.demoRunning) {
       showToast("전체 샘플 체험이 이미 실행 중입니다.");
       return;
@@ -3979,7 +4094,7 @@
       await runAcpSimulation();
       await runRealityCommit();
       await loadAcpAdapters();
-      showToast("전체 7개 모듈(검산 · 설계변경 · 견적비교 · 방화벽 · PDF↔엑셀 · AI 에이전트 허브 · 현장 도면 핀) 체험 로딩 완료!");
+      showToast("모든 메뉴에 예시를 불러왔습니다.");
     } catch (err) {
       showToast(`데모 실행 오류: ${err.message}`);
     } finally {
@@ -3988,6 +4103,14 @@
     }
   });
 
+  window.reviewDesk.init({ showToast, clearDiffState:()=>{
+    clearDiffState();
+    state.beforeReadGen++;state.afterReadGen++;
+    state.diffBeforeBytes=null;state.diffAfterBytes=null;state.diffBeforeName="";state.diffAfterName="";
+    for(const slot of ["before","after"]){$("input-diff-"+slot).value="";$(slot+"-file-name").textContent="파일을 선택하세요";}
+    updateChatBoqContext();
+  }});
+  document.querySelector('[data-tab="diff"]').click();
   // Auto-discover installed local AI agent CLIs quietly on page startup (read-only PATH check, 0 auth reads).
   loadAcpAdapters().catch(() => {});
 })();

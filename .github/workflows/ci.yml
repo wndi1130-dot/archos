@@ -22,4 +22,13 @@ jobs:
       - name: Build binaries
         run: cargo build --workspace --bins
       - name: Test
-        run: cargo test --workspace
+        shell: pwsh
+        run: |
+          # The local workspace requires a temp or tmp path component.
+          # Hosted Windows runners use _temp, so create a dedicated subdirectory.
+          $root = Join-Path $env:RUNNER_TEMP 'temp'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          $env:TEMP = $root
+          $env:TMP = $root
+          $env:CARGO_TARGET_DIR = Join-Path $env:GITHUB_WORKSPACE 'target'
+          cargo test --workspace

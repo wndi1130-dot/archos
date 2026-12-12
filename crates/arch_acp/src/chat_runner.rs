@@ -172,6 +172,8 @@ pub struct ChatTurnRequest {
     /// Explicit opt-in flag for running the synthetic demo compiler-gate proposal test
     /// (ONLY honored on `ArchosSandboxMcp` + demo BOQ; never inferred from free-text — COS ERR-04).
     pub run_compiler_gate_demo: bool,
+    /// One isolated, masked design query. Never fall back to a sample workbook.
+    pub review_only: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -2154,25 +2156,30 @@ where
         None
     };
 
-    let boq_ctx = match load_input_boq(
-        req.xlsx_bytes.as_deref(),
-        req.xlsx_name.as_deref(),
-        req.after_xlsx_bytes.as_deref(),
-        req.after_xlsx_name.as_deref(),
-    ) {
-        Ok(v) => v,
-        Err(e) => {
-            emit(ChatStreamEvent::RunFailed {
-                code: "INPUT_XLSX_FAILED".to_owned(),
-                message: e,
-                elapsed_ms: started.elapsed().as_millis() as u64,
-            });
-            return;
+    let boq_ctx = if req.review_only {
+        None
+    } else {
+        match load_input_boq(
+            req.xlsx_bytes.as_deref(),
+            req.xlsx_name.as_deref(),
+            req.after_xlsx_bytes.as_deref(),
+            req.after_xlsx_name.as_deref(),
+        ) {
+            Ok(v) => Some(v),
+            Err(e) => {
+                emit(ChatStreamEvent::RunFailed {
+                    code: "INPUT_XLSX_FAILED".to_owned(),
+                    message: e,
+                    elapsed_ms: started.elapsed().as_millis() as u64,
+                });
+                return;
+            }
         }
     };
-    let display_name = boq_ctx.display_name;
-    let health = boq_ctx.before_health;
-    let dynamic_canaries = boq_ctx.dynamic_canaries;
+    let dynamic_canaries = boq_ctx
+        .as_ref()
+        .map(|ctx| ctx.dynamic_canaries.as_slice())
+        .unwrap_or_default();
     let strict_mode = matches!(req.price_mode, PriceBlindMode::StrictQuantityOnly);
 
     // COS SEC-01: keep CLI working directory (`cli_scratch`) completely SEPARATE from `mcp_vault`!
@@ -2189,14 +2196,14 @@ where
         }
     };
 
-    let attach_mcp = ext_adapter != AgentAdapterKind::OllamaLocal;
+    let attach_mcp = !req.review_only && ext_adapter != AgentAdapterKind::OllamaLocal;
     let mut mcp_vault_opt: Option<TempScratchGuard> = None;
     let mut audit_path_opt: Option<PathBuf> = None;
     let price_mode_cli = price_mode_cli_arg(&req.price_mode);
     let arch_mcp_trusted =
         resolve_arch_mcp_binary().and_then(|p| is_trusted_arch_mcp_binary(&p).ok());
 
-    let (mcp_cfg_path, mcp_args) = if attach_mcp {
+    let (mcp_cfg_path, mcp_args) = if let Some(boq_ctx) = boq_ctx.as_ref().filter(|_| attach_mcp) {
         let Some(ref mcp_bin) = arch_mcp_trusted else {
             let cleaned = cli_scratch.cleanup_verified().is_ok();
             emit(ChatStreamEvent::RunFailed {
@@ -2308,38 +2315,34 @@ where
                 "dontAsk".to_owned(),
                 "--permission-prompts".to_owned(),
                 "none".to_owned(),
-                "--mcp-config".to_owned(),
-                mcp_cfg_path.to_string_lossy().into_owned(),
                 "--strict-mcp-config".to_owned(),
-                "--allowedTools".to_owned(),
-                "mcp__archos-construction-vault__*".to_owned(),
             ]);
+            if attach_mcp {
+                cli_args.extend([
+                    "--mcp-config".to_owned(),
+                    mcp_cfg_path.to_string_lossy().into_owned(),
+                    "--allowedTools".to_owned(),
+                    "mcp__archos-construction-vault__*".to_owned(),
+                ]);
+            }
             if let Some(ref m) = model_opt {
                 cli_args.push("--model".to_owned());
                 cli_args.push(m.clone());
             }
-            build_mcp_agent_prompt(
-                &req.prompt,
-                &req.history,
-                req.adapter,
-                &req.price_mode_label,
-                &display_name,
+            boq_ctx.as_ref().map_or_else(
+                || req.prompt.clone(),
+                |ctx| {
+                    build_mcp_agent_prompt(
+                        &req.prompt,
+                        &req.history,
+                        req.adapter,
+                        &req.price_mode_label,
+                        &ctx.display_name,
+                    )
+                },
             )
         }
         AgentAdapterKind::CodexCli => {
-            let Some(ref mcp_bin) = arch_mcp_trusted else {
-                let _ = mcp_vault_opt.map(TempScratchGuard::cleanup_verified);
-                let _ = cli_scratch.cleanup_verified();
-                emit(ChatStreamEvent::RunFailed {
-                    code: "ARCH_MCP_NOT_FOUND".to_owned(),
-                    message: "arch_mcp 실행 파일 없음".to_owned(),
-                    elapsed_ms: started.elapsed().as_millis() as u64,
-                });
-                return;
-            };
-            let cmd_toml = serde_json::to_string(&mcp_bin.to_string_lossy().into_owned())
-                .unwrap_or_else(|_| "\"arch_mcp\"".to_owned());
-            let args_toml = serde_json::to_string(&mcp_args).unwrap_or_else(|_| "[]".to_owned());
             cli_args.extend([
                 "exec".to_owned(),
                 "--json".to_owned(),
@@ -2351,6 +2354,13 @@ where
                 "--ignore-rules".to_owned(),
                 "-C".to_owned(),
                 cli_scratch.path().to_string_lossy().into_owned(),
+            ]);
+            if let Some(mcp_bin) = arch_mcp_trusted.as_ref().filter(|_| attach_mcp) {
+                let cmd_toml = serde_json::to_string(&mcp_bin.to_string_lossy().into_owned())
+                    .unwrap_or_else(|_| "\"arch_mcp\"".to_owned());
+                let args_toml =
+                    serde_json::to_string(&mcp_args).unwrap_or_else(|_| "[]".to_owned());
+                cli_args.extend([
                 "-c".to_owned(),
                 format!("mcp_servers.archos-construction-vault.command={cmd_toml}"),
                 "-c".to_owned(),
@@ -2366,40 +2376,50 @@ where
                 "-c".to_owned(),
                 "mcp_servers.archos-construction-vault.tools.submit_change_proposal.approval_mode=\"approve\"".to_owned(),
             ]);
+            }
             if let Some(ref m) = model_opt {
                 cli_args.push("-m".to_owned());
                 cli_args.push(m.clone());
             }
             cli_args.push("-".to_owned());
-            build_mcp_agent_prompt(
-                &req.prompt,
-                &req.history,
-                req.adapter,
-                &req.price_mode_label,
-                &display_name,
+            boq_ctx.as_ref().map_or_else(
+                || req.prompt.clone(),
+                |ctx| {
+                    build_mcp_agent_prompt(
+                        &req.prompt,
+                        &req.history,
+                        req.adapter,
+                        &req.price_mode_label,
+                        &ctx.display_name,
+                    )
+                },
             )
         }
         AgentAdapterKind::OllamaLocal => {
             let model_name = model_opt.unwrap_or_else(|| "gemma4".to_owned());
             cli_args.extend(["run".to_owned(), model_name, "--nowordwrap".to_owned()]);
-            match build_ollama_redacted_prompt(
-                &req.prompt,
-                &req.history,
-                &health,
-                req.price_mode.clone(),
-                &req.price_mode_label,
-                &dynamic_canaries,
-            ) {
-                Ok(p) => p,
-                Err(e) => {
-                    let cleaned = cli_scratch.cleanup_verified().is_ok();
-                    emit(ChatStreamEvent::RunFailed {
-                        code: "OLLAMA_CONTEXT_FAILED".to_owned(),
-                        message: format!("{e} (scratch_cleaned={cleaned})"),
-                        elapsed_ms: started.elapsed().as_millis() as u64,
-                    });
-                    return;
+            if let Some(ctx) = boq_ctx.as_ref() {
+                match build_ollama_redacted_prompt(
+                    &req.prompt,
+                    &req.history,
+                    &ctx.before_health,
+                    req.price_mode.clone(),
+                    &req.price_mode_label,
+                    dynamic_canaries,
+                ) {
+                    Ok(p) => p,
+                    Err(e) => {
+                        let cleaned = cli_scratch.cleanup_verified().is_ok();
+                        emit(ChatStreamEvent::RunFailed {
+                            code: "OLLAMA_CONTEXT_FAILED".to_owned(),
+                            message: format!("{e} (scratch_cleaned={cleaned})"),
+                            elapsed_ms: started.elapsed().as_millis() as u64,
+                        });
+                        return;
+                    }
                 }
+            } else {
+                req.prompt.clone()
             }
         }
         AgentAdapterKind::OpenCode | AgentAdapterKind::GeminiCli => {
@@ -2499,7 +2519,7 @@ where
     spawn_line_reader(stderr_pipe, pipe_tx, false, MAX_STDERR_TOTAL_BYTES);
 
     let mut parser = CliStreamParser::default();
-    let mut leak_guard = StrictStreamLeakGuard::new(strict_mode, &dynamic_canaries);
+    let mut leak_guard = StrictStreamLeakGuard::new(strict_mode, dynamic_canaries);
     let mut final_text = String::new();
     let mut stderr_tail: VecDeque<String> = VecDeque::new();
     let mut stdout_eof = false;
@@ -2992,6 +3012,7 @@ mod tests {
             after_xlsx_name: None,
             timeout_secs: 30,
             run_compiler_gate_demo: false,
+            review_only: false,
         };
         let mut ev1 = Vec::new();
         execute_chat_turn(&req_no_gate, &cancel, |ev| ev1.push(ev));
@@ -3112,6 +3133,7 @@ mod tests {
             after_xlsx_name: None,
             timeout_secs: 120,
             run_compiler_gate_demo: false,
+            review_only:false,
         };
         let mut events = Vec::new();
         execute_chat_turn(&req, &cancel, |ev| {

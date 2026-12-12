@@ -10,6 +10,8 @@
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/assets/app.css" />
+  <link rel="stylesheet" href="/assets/review/review.css" />
+  <link rel="stylesheet" href="/assets/review/report.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -22,20 +24,20 @@
         <img src="/assets/icon.svg" alt="ArchOS" class="brand-icon" width="30" height="30" />
         <div class="brand-copy">
           <div class="brand-title">ArchOS <span class="brand-pill">LOCAL</span></div>
-          <div class="brand-caption">건설 내역 · 설계변경 · 증빙 OS</div>
+          <div class="brand-caption">건축 설계 검토</div>
         </div>
       </div>
 
       <nav class="sidebar-nav" role="tablist" aria-label="작업 모듈">
         <div class="nav-group">
           <div class="nav-group-label">내역 · 원가 검토</div>
-          <button class="tab nav-item active" role="tab" aria-selected="true" data-tab="health" data-title="내역서 검산 · 공무 법규" data-desc="공사내역서 수량·단가 자동 검산 및 9종 공무·문서 구조 점검">
+          <button class="tab nav-item active" role="tab" aria-selected="true" data-tab="health" data-title="내역서 검산" data-desc="공사내역서 수량·단가 자동 검산 및 9종 공무·문서 구조 점검">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h10v11H3z"/><path d="M5.5 6h5M5.5 9h3.5M10.5 9l1 1 2-2"/></svg>
-            <span class="nav-label">내역서 검산 · 법규</span>
+            <span class="nav-label">내역서 검산</span>
           </button>
-          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="diff" data-title="설계변경 · 법적 증빙" data-desc="당초·변경 내역 비교, 2줄 변경내역서 출력 및 RFC 6962 법적 증빙 번들 발행">
+          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="diff" data-title="설계변경 검토" data-desc="당초·변경 내역 비교, 도면 검토와 발주처용 설명서 작성">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 3.5v9M4.5 3.5a1.5 1.5 0 1 0 0 .01M11.5 12.5a1.5 1.5 0 1 0 0 .01M11.5 12.5v-4a2 2 0 0 0-2-2H4.5"/></svg>
-            <span class="nav-label">설계변경 · 법적 증빙</span>
+            <span class="nav-label">설계변경 검토</span>
           </button>
           <button class="tab nav-item" role="tab" aria-selected="false" data-tab="quotes" data-title="협력사 견적 비교" data-desc="다수 업체 견적서 항목 정규화 비교 및 누락 공종·단가 편차 적발">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13V7.5h3V13M6.5 13V4.5h3V13M10.5 13V2.5h3V13"/></svg>
@@ -49,22 +51,22 @@
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3M6 9h4M6 11.5h2.5"/></svg>
             <span class="nav-label">PDF ↔ 엑셀 변환</span>
           </button>
-          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="reality" data-title="현장 도면 · 실측 핀" data-desc="SVG 도면 구조·면적 분석, 현장 사진 EXIF 말소, Rev A→B 핀 매핑 및 E2EE 공유">
+          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="reality" data-title="현장 사진과 도면" data-desc="SVG 도면 구조·면적 분석, 현장 사진 EXIF 말소, Rev A→B 핀 매핑 및 E2EE 공유">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.8a4.5 4.5 0 1 0-9 0C3.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.2" r="1.5"/></svg>
-            <span class="nav-label">현장 도면 · 실측 핀</span>
+            <span class="nav-label">현장 사진과 도면</span>
           </button>
         </div>
 
         <div class="nav-group">
           <div class="nav-group-label">AI 에이전트 · 보안</div>
-          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="acp" data-title="AI 에이전트 허브" data-desc="Claude Code·Codex·OpenCode·Gemini·Ollama 공식 MCP 연결 및 컴파일러 게이트 검증">
+          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="acp" data-title="AI 검토" data-desc="Claude Code·Codex·OpenCode·Gemini·Ollama 공식 MCP 연결 및 컴파일러 게이트 검증">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="8" rx="1.5"/><path d="M6 14h4M8 11.5V14M5.5 7.5h1M9.5 7.5h1"/></svg>
-            <span class="nav-label">AI 에이전트 허브</span>
+            <span class="nav-label">AI 검토</span>
             <span id="nav-agent-count" class="nav-count">5</span>
           </button>
-          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="firewall" data-title="프라이버시 방화벽" data-desc="외부 AI 전송 전 개인정보·현장주소·영업단가·프롬프트 인젝션 자동 차단 검증">
+          <button class="tab nav-item" role="tab" aria-selected="false" data-tab="firewall" data-title="정보 가림 미리보기" data-desc="외부 AI 전송 전 개인정보·현장주소·영업단가·프롬프트 인젝션 자동 차단 검증">
             <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2l5 2v4c0 3.2-2.2 5.4-5 6.5C5.2 13.4 3 11.2 3 8V4z"/><path d="M6 8l1.5 1.5L10.5 6.5"/></svg>
-            <span class="nav-label">프라이버시 방화벽</span>
+            <span class="nav-label">정보 가림 미리보기</span>
           </button>
         </div>
       </nav>
@@ -73,9 +75,9 @@
         <div class="sidebar-status">
           <div class="status-row">
             <span class="status-dot-ok" aria-hidden="true"></span>
-            <span>외부 전송 0 · 텔레메트리 0</span>
+            <span>내 PC에서 작업 중</span>
           </div>
-          <div class="status-sub mono">127.0.0.1 · Exact Decimal</div>
+          <div class="status-sub mono">로컬 작업 공간</div>
         </div>
         <div class="sidebar-theme-row">
           <span class="theme-label">강조색</span>
@@ -99,7 +101,7 @@
             <div class="breadcrumb">
               <span class="crumb-root">ArchOS</span>
               <span class="crumb-sep" aria-hidden="true">/</span>
-              <span id="active-page-title" class="crumb-current">내역서 검산 · 공무 법규</span>
+              <span id="active-page-title" class="crumb-current">내역서 검산</span>
             </div>
           </div>
           <div class="topbar-right">
@@ -107,19 +109,15 @@
               <span class="pill-dot" aria-hidden="true"></span>
               <span id="topbar-project-badge">PRJ-2026-DEMO</span>
             </span>
-            <span class="trust-pill trust-ok hide-sm" title="127.0.0.1 루프백 전용 · 외부 서버 전송 0">
-              <span class="dot" aria-hidden="true"></span>오프라인 보안 모드
+            <span class="trust-pill trust-ok hide-sm" title="이 PC에서 실행 중입니다. 외부 AI를 선택하면 별도 확인을 거칩니다.">
+              <span class="dot" aria-hidden="true"></span>로컬 처리
             </span>
-            <button id="btn-load-demo" class="btn btn-primary" type="button">전체 샘플 1초 체험</button>
+            <button id="btn-load-demo" class="btn btn-secondary" type="button">전체 샘플</button>
           </div>
         </div>
       </header>
 
       <main id="main" class="container">
-        <div class="notice-band" role="note">
-          <span>보조 검증 워크스페이스입니다. 실제 도면·계약 원본을 자동 수정하지 않으며 공식 인허가·승인 효력이 없습니다.</span>
-          <span class="mono">60-digit Exact Decimal · Zero Telemetry · Loopback Guard</span>
-        </div>
 
         <div id="global-toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -127,19 +125,19 @@
         <section id="panel-health" class="panel active" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>공사 내역서 자동 검산</h1>
-              <p class="muted">XLSX 내역서를 올리면 수량×단가 불일치, 소계·총계 누락, 숨긴 행·병합 셀 오류를 60자리 정밀 십진수로 즉시 검증합니다.</p>
+              <h1>내역서 검산</h1>
+              <p class="muted">수량과 단가를 곱한 값이 기재 금액과 맞는지 확인하고, 누락된 합계와 숨긴 행을 찾습니다.</p>
             </div>
             <div class="actions-inline">
               <label class="btn btn-secondary file-btn">
-                XLSX 내역서 선택
+                내역서 열기
                 <input id="input-health-file" type="file" accept=".xlsx" />
               </label>
-              <button id="btn-health-demo" class="btn btn-outline" type="button">샘플 내역서 검산</button>
+              <button id="btn-health-demo" class="btn btn-outline" type="button">샘플 검산</button>
             </div>
           </div>
 
-          <div id="health-dropzone" class="dropzone" tabindex="0">
+          <div id="health-dropzone" class="dropzone" role="button" tabindex="0">
             <div class="dropzone-icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             </div>
@@ -148,6 +146,9 @@
           </div>
 
           <div id="health-result" class="hidden">
+            <div class="work-source"><span id="health-current"></span>
+              <button id="health-to-diff" class="btn btn-secondary" type="button">당초 내역서로 비교 시작 →</button>
+            </div>
             <div class="kpi-grid" id="health-kpis"></div>
 
             <div class="card">
@@ -170,7 +171,7 @@
 
             <div class="card">
               <div class="card-head">
-                <h2>검산 품목 상세 (기재액 vs 재계산)</h2>
+                <h2>기재 금액과 다시 계산한 금액</h2>
                 <span id="health-meta" class="muted mono"></span>
               </div>
               <div class="table-wrap">
@@ -199,12 +200,12 @@
           <div id="health-rollup-card" class="card">
             <div class="card-head">
               <div>
-                <h2>다중 시트 갑지↔을지 · 공사원가계산서 대조</h2>
+                <h2>갑지·을지와 공사원가계산서 대조</h2>
                 <p class="card-sub">표지·숨김 시트를 분리하고 모든 공개 을지 재계산 합계를 갑지 공종 및 공사원가계산서(간접비·일반관리비·이윤·부가세)와 대조합니다.</p>
               </div>
               <div class="actions-inline">
                 <span id="health-rollup-badge" class="badge badge-neutral">다중 시트 대기</span>
-                <button id="btn-rollup-demo" class="btn btn-sm btn-outline" type="button">다중시트 원가계산서 샘플</button>
+                <button id="btn-rollup-demo" class="btn btn-sm btn-outline" type="button">여러 시트 샘플</button>
               </div>
             </div>
             <div id="health-rollup-body" class="hidden">
@@ -250,8 +251,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <h2>공무 법규 · 문서 구조 자동 점검 (9종)</h2>
-                <p class="card-sub">업로드된 내역서 또는 표준 검증 시나리오로 현장 공무 핵심 리스크를 원클릭 진단합니다.</p>
+                <h2>공무·문서 점검</h2>
+                <p class="card-sub">내역서 구조와 예시 계산을 구분해 확인하세요.</p>
               </div>
               <span class="badge badge-info">문서 구조 2종 · 법규 7대 엔진</span>
             </div>
@@ -320,16 +321,16 @@
 
         <!-- TAB 2: CHANGE ORDER DIFF & LEGAL EVIDENCE STUDIO -->
         <section id="panel-diff" class="panel" role="tabpanel">
-          <div class="section-head">
-            <div>
-              <h1>설계변경 비교 · 법적 증빙 번들</h1>
-              <p class="muted">당초(A안)와 변경(B안) 내역서를 비교해 수량·단가·단위변경 요인을 분해하고, 2줄 변경내역서·RFC 6962 증빙 번들·ArchPDF까지 원스톱으로 발행합니다.</p>
+          <header class="rv-heading">
+            <div><h1>설계변경 검토</h1><p id="rv-caption">두 내역서의 차이를 찾고, 도면에 근거를 표시해 발주처용 한 장을 만듭니다.</p></div>
+            <div class="rv-actions">
+              <button id="rv-history">이전 판</button>
+              <button id="rv-files" hidden>내역서 교체</button>
+              <button id="rv-save" hidden>이 판 저장</button>
+              <button id="rv-preview" class="btn btn-primary" hidden>설명서 미리보기</button>
             </div>
-            <div class="actions-inline">
-              <button id="btn-diff-demo" class="btn btn-secondary" type="button">샘플 A·B안 비교</button>
-              <button id="btn-run-diff" class="btn btn-primary" type="button">선택 파일 비교 실행</button>
-            </div>
-          </div>
+          </header>
+          <div id="rv-start">
 
           <!-- 3-Step Workflow Indicator -->
           <ol class="stepper" id="diff-stepper" aria-label="설계변경 증빙 단계">
@@ -338,24 +339,71 @@
             <li class="step-item" data-step="3"><span class="step-num">3</span><span class="step-text">RFC 6962 법적 증빙 · ArchPDF</span></li>
           </ol>
 
-          <div class="dual-upload">
+          <div class="dual-upload" id="rv-pair">
             <div class="upload-slot">
-              <label class="slot-label" for="input-diff-before">A안 · 당초 내역서 (.xlsx) <span class="badge badge-neutral">기준선</span></label>
+              <label class="slot-label" for="input-diff-before"><b>A</b> 당초 내역서</label>
               <input id="input-diff-before" type="file" accept=".xlsx" />
-              <div id="before-file-name" class="muted mono">선택된 파일 없음</div>
+              <div id="before-file-name" class="muted mono">파일을 선택하세요</div>
             </div>
             <div class="upload-slot">
-              <label class="slot-label" for="input-diff-after">B안 · 변경 내역서 (.xlsx) <span class="badge badge-warn">변경안</span></label>
+              <label class="slot-label" for="input-diff-after"><b>B</b> 변경 내역서</label>
               <input id="input-diff-after" type="file" accept=".xlsx" />
-              <div id="after-file-name" class="muted mono">선택된 파일 없음</div>
-            </div>
-            <div class="upload-slot">
-              <label class="slot-label" for="input-project-id">프로젝트 ID</label>
-              <input id="input-project-id" class="text-input" type="text" value="PRJ-2026-DEMO" />
-              <div class="muted">변경내역서·.ccase·법적 증빙 번들에 기록됩니다</div>
+              <div id="after-file-name" class="muted mono">파일을 선택하세요</div>
             </div>
           </div>
-
+          <div class="rv-start-foot">
+            <label for="input-project-id">프로젝트</label>
+            <input id="input-project-id" class="text-input" maxlength="80" value="PRJ-LOCAL" />
+            <label id="rv-link-label" hidden><input id="rv-link" type="checkbox">같은 공사의 다음 판으로 연결</label>
+            <button id="btn-run-diff" class="btn btn-primary">두 내역서 비교하기 →</button>
+          </div>
+          <div class="rv-example"><div><small>예시 프로젝트　 /　 A-103</small><h2>3층 회의실 설계변경</h2>
+            <p>칸막이와 마감이 바뀌면 공사비가 얼마나 늘어날까요?</p>
+            <button id="btn-diff-demo" class="btn btn-secondary">샘플로 검토해 보기 ↗</button></div>
+            <canvas id="rv-example-plan" aria-label="3층 회의실 예시 평면도"></canvas>
+          </div>
+          <p class="rv-fine">내역서와 도면은 이 PC에서 처리합니다. 이 화면의 검토 내용은 공식 승인이나 인허가를 대신하지 않습니다.</p>
+          </div>
+          <div id="rv-desk" hidden>
+            <div id="rv-stats"></div>
+            <div id="rv-layout">
+              <aside id="rv-left">
+                <div class="rv-line"><strong id="rv-count">변경 목록</strong><button id="rv-group">묶음 편집</button></div>
+                <div class="rv-line rv-filters"><input id="rv-search" type="search" placeholder="품명 · 사유 검색" aria-label="변경 검색"><label><input id="rv-pending" type="checkbox"> 미확인</label></div>
+                <div id="rv-list" aria-label="변경 사유 목록"></div>
+                <button id="rv-details">공사비 기준 · 회의 기록</button>
+              </aside>
+              <section id="rv-right" aria-label="선택 항목의 도면과 근거">
+                <div class="rv-line" id="rv-tools"><strong id="rv-name"></strong>
+                  <input type="file" accept="application/pdf,.pdf" id="rv-upload" hidden>
+                  <button id="rv-pick">PDF 열기</button><button id="rv-mark" aria-pressed="false">영역 표시</button>
+                </div>
+                <div id="rv-pages" class="rv-line">
+                  <input type="search" id="rv-find" placeholder="도면 번호 · 층 · 방 이름" aria-label="PDF 쪽 검색">
+                  <select id="rv-page" aria-label="도면 쪽"></select>
+                  <button id="rv-less" aria-label="축소">−</button><button id="rv-zoom" aria-label="폭 맞춤">100%</button><button id="rv-more" aria-label="확대">＋</button>
+                </div>
+                <div id="rv-stage" tabindex="0" aria-label="도면 영역. 영역 표시 후 드래그하거나 두 꼭짓점을 선택하세요.">
+                  <div id="rv-paper" hidden><canvas id="rv-canvas" aria-label="선택한 PDF 도면"></canvas><div id="rv-box" hidden></div></div>
+                  <span id="rv-empty" role="status"></span>
+                </div>
+                <div class="rv-line rv-source"><span id="rv-source"></span><button id="rv-locate">표시로 이동</button></div>
+                <div id="rv-editor">
+                  <div id="rv-items"></div>
+                  <p id="rv-gap"></p>
+                  <details id="rv-memo-area"><summary>내부 메모 · 발주처용 문서에서 제외</summary>
+                    <textarea id="rv-memo" aria-label="설계자 내부 메모" rows="2" maxlength="600" placeholder="회의 요청, 변경 지시 번호, 수량 산출 근거 등을 기록하세요."></textarea>
+                  </details>
+                  <div class="rv-line"><label for="rv-note">변경 이유</label><button id="rv-draft">근거로 초안 작성</button><button id="rv-ai">AI 제안</button></div>
+                  <textarea id="rv-note" maxlength="300" rows="2" placeholder="변경 이유를 적거나 초안을 검토하세요. 확인한 설명만 발주처에 표시됩니다."></textarea>
+                  <p id="rv-wording" class="rv-fine" hidden></p>
+                  <div class="rv-line"><label><input type="checkbox" id="rv-star"> 설명서 핵심 항목</label><span id="rv-check-hint"></span><button class="btn btn-primary" id="rv-confirm">근거 확인</button></div>
+                </div>
+              </section>
+            </div>
+            <p class="rv-fine">검토용 자료입니다. 저장한 판은 이 브라우저의 현재 주소에 보관됩니다. 원본 도면과 계약서는 바뀌지 않습니다.</p>
+          </div>
+          <details id="rv-legacy" hidden><summary>원본 대조표 · 변경내역 엑셀 · 증빙 내보내기</summary>
           <div id="diff-result" class="hidden">
             <div class="kpi-grid" id="diff-kpis"></div>
 
@@ -472,8 +520,9 @@
             </div>
           </div>
 
+          </details>
           <!-- Long-term Phased Construction Conservation -->
-          <div class="card">
+          <details class="rv-long"><summary>장기계속공사 차수별 대조</summary><div class="card">
             <div class="card-head">
               <div>
                 <h2>장기계속공사 차수별(1차·2차·총차) 물량·부기금액 보존 대조</h2>
@@ -490,15 +539,15 @@
                 <pre id="wave15-phased-pre" class="code-scroll"></pre>
               </details>
             </div>
-          </div>
+          </div></details>
         </section>
 
         <!-- TAB 3: SUBCONTRACTOR BID LEVELING -->
         <section id="panel-quotes" class="panel" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>협력사 견적 정규화 비교</h1>
-              <p class="muted">서식이 다른 여러 업체 견적서를 동일 품목 기준으로 가로 정렬해 누락 공종(최저가 착시)과 30% 초과 단가 편차를 적발합니다.</p>
+              <h1>협력사 견적 비교</h1>
+              <p class="muted">같은 품목끼리 단가를 비교하고, 견적에서 빠진 공종을 확인합니다.</p>
             </div>
             <div class="actions-inline">
               <label class="btn btn-primary file-btn">
@@ -510,14 +559,14 @@
           </div>
 
           <div id="quotes-empty" class="empty-state">
-            <strong>비교할 협력사 견적서(.xlsx) 2~5개를 선택하거나 샘플을 실행하세요</strong>
-            <span class="muted">품명·규격·단위 기준으로 자동 매칭해 누락 공종(PATH_GAP)과 단가 이상치를 한눈에 표시합니다.</span>
+            <strong>협력사 견적서 2~5개를 한 번에 선택하세요</strong>
+            <span class="muted">각 파일 이름이 업체명으로 표시됩니다. 누락 항목은 0원으로 보지 않습니다.</span>
           </div>
 
           <div id="quotes-result" class="hidden">
             <div class="kpi-grid" id="quotes-kpis"></div>
             <div class="card">
-              <div class="card-head"><h2>견적 리스크 자동 진단</h2></div>
+              <div class="card-head"><h2>빠진 항목과 단가 차이</h2></div>
               <div id="quotes-findings" class="finding-list"></div>
             </div>
             <div class="card">
@@ -535,17 +584,18 @@
         <section id="panel-firewall" class="panel" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>프라이버시 · 인젝션 방화벽</h1>
-              <p class="muted">외부 AI 에이전트에 데이터가 전달되기 직전, 개인정보·현장주소·영업단가·프롬프트 인젝션이 어떻게 차단되는지 사전 검증합니다.</p>
+              <h1>정보 가림 미리보기</h1>
+              <p class="muted">회사명·주소와 단가가 어떻게 보일지 이 PC에서 확인합니다. 이 화면의 설정은 AI 대화에 적용되지 않습니다.</p>
             </div>
             <div class="actions-inline">
-              <button id="btn-run-firewall" class="btn btn-primary" type="button">방화벽 시뮬레이션 실행</button>
+              <button id="btn-run-firewall" class="btn btn-primary" type="button">가린 결과 보기</button>
             </div>
           </div>
 
+          <p id="mask-source" class="work-source" role="status"></p>
           <div class="card firewall-controls">
             <div class="control-group">
-              <label for="sel-price-mode">단가 보호 정책 (Price Blind Mode)</label>
+              <label for="sel-price-mode">금액 표시 방식</label>
               <select id="sel-price-mode" class="text-input">
                 <option value="STRICT" selected>STRICT (모든 단가·금액 완전 차단)</option>
                 <option value="SCALED">SCALED (세션 무작위 비율 스케일링 · 비중만 공개)</option>
@@ -566,8 +616,8 @@
 
             <div id="fw-compare-card" class="card">
               <div class="card-head">
-                <h2>전송 전/후 품목 마스킹 대조</h2>
-                <span class="badge badge-decided">PII 0 · 인젝션 세정 · 단가 보호</span>
+                <h2>원본과 가린 결과 대조</h2>
+                <span class="badge badge-decided">가림 결과 확인 필요</span>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -612,12 +662,12 @@
         <section id="panel-pdf" class="panel" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>건설 특화 PDF ↔ 엑셀 양방향 변환</h1>
-              <p class="muted">순수 Rust 로컬 PDF 엔진으로 내역서 PDF 표를 구조화된 .xlsx로 추출하고 60자리 Exact Decimal 자동 검산까지 수행합니다. 스캔 이미지 PDF는 정직하게 차단합니다.</p>
+              <h1>PDF ↔ 엑셀 변환</h1>
+              <p class="muted">글자를 선택할 수 있는 내역서 PDF를 사용하세요. 스캔 이미지는 표로 변환되지 않습니다.</p>
             </div>
             <div class="actions-inline">
-              <button id="btn-pdf-demo-roundtrip" class="btn btn-primary" type="button">한글 내역서 왕복 검증 샘플</button>
-              <button id="btn-archpdf-demo" class="btn btn-secondary" type="button">ArchPDF 무손실 증명 생성</button>
+              <button id="btn-pdf-demo-roundtrip" class="btn btn-secondary" type="button">샘플 변환</button>
+              <button id="btn-archpdf-demo" class="btn btn-secondary" type="button">증빙 PDF 샘플</button>
               <button id="btn-download-archpdf" class="btn btn-outline hidden" type="button">ArchPDF 다운로드</button>
             </div>
           </div>
@@ -627,40 +677,41 @@
           <div class="split-grid">
             <div class="card">
               <div class="card-head">
-                <h2>PDF → 건설 내역서 Excel (.xlsx)</h2>
-                <span class="badge badge-neutral">좌표 클러스터링 + 자동 검산</span>
+                <h2>PDF에서 엑셀로</h2>
+                <span class="badge badge-neutral">표 추출</span>
               </div>
-              <p class="muted" style="margin-bottom: var(--space-panel);">내역서·견적서 PDF를 올리면 표를 추출해 .xlsx로 만들고 수량×단가 산식까지 즉시 검산합니다.</p>
+              <p class="muted" style="margin-bottom: var(--space-panel);">표를 추출하고 수량과 단가로 금액을 다시 계산합니다.</p>
               <div class="upload-slot" style="margin-bottom: var(--space-panel);">
                 <label class="slot-label" for="input-pdf-file">변환할 PDF 선택 (.pdf · 최대 32 MiB)</label>
                 <input id="input-pdf-file" type="file" accept=".pdf,application/pdf" />
                 <div id="pdf-input-name" class="muted mono">선택된 PDF 없음</div>
               </div>
               <div class="actions-inline">
-                <button id="btn-run-pdf-to-excel" class="btn btn-secondary" type="button">PDF → 엑셀 변환 실행</button>
+                <button id="btn-run-pdf-to-excel" class="btn btn-secondary" type="button">엑셀 만들기</button>
                 <button id="btn-download-extracted-xlsx" class="btn btn-outline hidden" type="button">추출 .xlsx 다운로드</button>
               </div>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h2>Excel 내역서 (.xlsx) → 인쇄용 A4 한글 PDF</h2>
+                <h2>엑셀에서 PDF로</h2>
                 <span class="badge badge-ok">A4 격자 · 한글 폰트 임베딩</span>
               </div>
-              <p class="muted" style="margin-bottom: var(--space-panel);">내역서 .xlsx를 먼저 검산한 뒤 다중 페이지 머리글과 천 단위 정렬이 적용된 인쇄용 A4 PDF로 출력합니다.</p>
+              <p class="muted" style="margin-bottom: var(--space-panel);">검산한 내역서를 머리글과 금액 열을 맞춰 A4로 출력합니다.</p>
               <div class="upload-slot" style="margin-bottom: var(--space-panel);">
                 <label class="slot-label" for="input-x2p-file">변환할 내역서 Excel 선택 (.xlsx)</label>
                 <input id="input-x2p-file" type="file" accept=".xlsx" />
-                <div id="x2p-input-name" class="muted mono">선택된 XLSX 없음 (미선택 시 샘플 사용)</div>
+                <div id="x2p-input-name" class="muted mono">파일을 선택하면 내 내역서로 전환됩니다.</div>
               </div>
               <div class="actions-inline">
-                <button id="btn-run-excel-to-pdf" class="btn btn-secondary" type="button">Excel → A4 PDF 생성</button>
+                <button id="btn-run-excel-to-pdf" class="btn btn-secondary" type="button">샘플 PDF 만들기</button>
                 <button id="btn-download-generated-pdf" class="btn btn-outline hidden" type="button">생성 A4 .pdf 다운로드</button>
               </div>
             </div>
           </div>
 
           <div id="pdf-result" class="hidden">
+            <div class="work-source"><span id="pdf-origin"></span><button id="pdf-to-health" class="btn btn-secondary hidden" type="button">추출한 엑셀 검산하기 →</button></div>
             <div class="kpi-grid" id="pdf-kpis"></div>
 
             <div class="card">
@@ -690,13 +741,13 @@
         <section id="panel-acp" class="panel" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>AI 에이전트 멀티 스튜디오 · MCP 허브</h1>
-              <p class="muted">브라우저 안에서 ArchOS 로컬 MCP 샌드박스 및 PC에 설치된 Claude Code · Codex · Ollama · OpenCode · Gemini CLI를 스레드별로 실시간 스트리밍 실행합니다. 외부 인증파일은 일절 읽지 않으며 모든 제안은 Rust 컴파일러 게이트를 거칩니다.</p>
+              <h1>AI 검토</h1>
+              <p class="muted">검토할 자료와 처리 위치를 확인한 뒤 질문하세요. 제안이 원본에 자동 반영되지는 않습니다.</p>
             </div>
             <div class="actions-inline">
-              <button id="btn-refresh-adapters" class="btn btn-outline" type="button">설치 에이전트 다시 스캔</button>
-              <button id="btn-run-tier2-live" class="btn btn-secondary" type="button">arch_mcp.exe 실프로세스 검증</button>
-              <button id="btn-run-acp" class="btn btn-primary" type="button">공격 차단 · 게이트 시뮬레이션</button>
+              <button id="btn-refresh-adapters" class="btn btn-outline" type="button">연결 새로고침</button>
+              <button id="btn-run-tier2-live" class="btn btn-secondary" type="button">로컬 연결 진단</button>
+              <button id="btn-run-acp" class="btn btn-outline" type="button">제안 검증 예시</button>
             </div>
           </div>
 
@@ -704,12 +755,12 @@
           <div class="card card-accent chat-studio-card">
             <div class="card-head chat-studio-head">
               <div>
-                <h2>멀티에이전트 실시간 채팅 런너</h2>
+                <h2>내역서 질문</h2>
                 <p id="chat-boq-context" class="card-sub">분석 대상: 내장 건설 내역서 샘플 · 외부 인증파일 비접근 · API 키 환경변수 제거</p>
               </div>
               <div class="actions-inline chat-controls">
                 <select id="sel-chat-adapter" class="text-input compact-select" aria-label="채팅 실행 에이전트 선택">
-                  <option value="ARCHOS_SANDBOX_MCP" selected>ArchOS 샌드박스 (로컬 MCP · 즉시실행)</option>
+                  <option value="ARCHOS_SANDBOX_MCP" selected>기본 검산 · 이 PC</option>
                   <option value="CODEX_CLI">Codex CLI (GPT / Sol)</option>
                   <option value="CLAUDE_CODE">Claude Code</option>
                   <option value="OLLAMA_LOCAL">Ollama (100% 오프라인)</option>
@@ -717,8 +768,8 @@
                   <option value="GEMINI_CLI">Gemini CLI</option>
                 </select>
                 <select id="sel-chat-price-mode" class="text-input compact-select" aria-label="채팅 단가 보호 모드">
-                  <option value="STRICT" selected>단가 STRICT 차단</option>
-                  <option value="SCALED">단가 SCALED 스케일링</option>
+                  <option value="STRICT" selected>단가 숨김</option>
+                  <option value="SCALED">금액 비율만 표시</option>
                   <option value="OFF">단가 OFF (로컬 전용)</option>
                 </select>
                 <input id="input-chat-model" class="text-input compact-input mono" type="text" maxlength="80" placeholder="모델 ID (선택 · 예: gemma4)" aria-label="선택 모델 ID" />
@@ -726,13 +777,13 @@
             </div>
 
             <div class="chat-studio">
-              <aside class="chat-threads-pane" aria-label="에이전트 대화 스레드 목록">
+              <aside class="chat-threads-pane" aria-label="에이전트 대화 목록 목록">
                 <div class="chat-threads-top">
-                  <span class="nav-group-label" style="padding: 0;">대화 스레드</span>
-                  <button id="btn-chat-new-thread" class="btn btn-sm btn-outline" type="button">+ 새 스레드</button>
+                  <span class="nav-group-label" style="padding: 0;">대화 목록</span>
+                  <button id="btn-chat-new-thread" class="btn btn-sm btn-outline" type="button">+ 새 대화</button>
                 </div>
                 <div id="chat-thread-list" class="chat-thread-list">
-                  <div class="chat-thread-empty">아직 시작한 스레드가 없습니다. 아래 프롬프트를 입력해 첫 실행을 시작하세요.</div>
+                  <div class="chat-thread-empty">첫 질문을 보내면 여기에 대화가 표시됩니다.</div>
                 </div>
               </aside>
 
@@ -744,26 +795,26 @@
 
                 <div id="chat-messages" class="chat-messages" role="log" aria-live="polite">
                   <div class="chat-welcome">
-                    <strong>원하는 에이전트를 골라 내역서를 바로 검토하세요</strong>
-                    <p class="muted">로컬 <code>ArchOS 샌드박스</code>는 외부 API 쿼터 없이 실제 <code>arch_mcp.exe</code> stdio 프로세스를 기동해 검산·변경안 컴파일러 게이트를 즉시 스트리밍합니다. PC에 로그인된 <code>Codex CLI</code>·<code>Claude Code</code>·<code>Ollama</code>로 전환하면 같은 보안 경계 안에서 바로 대화할 수 있습니다.</p>
+                    <strong>어떤 항목을 확인할까요?</strong>
+                    <p class="muted">아래 질문을 고르거나 직접 입력하세요. 기본 검산은 이 PC에서 실행됩니다. 외부 AI를 사용하면 전송 전 확인합니다.</p>
                   </div>
                 </div>
 
                 <div class="chat-quick-prompts" id="chat-quick-prompts">
                   <button type="button" class="chip chat-quick-chip" data-prompt="현재 내역서의 산술·구조 오류와 품목별 상태를 요약해줘" data-gate-demo="0">내역서 오류·품목 요약</button>
-                  <button type="button" class="chip chat-quick-chip" data-prompt="단가 보호(STRICT) 마스킹이 정상 적용되었는지 확인하고 데모 변경 제안 컴파일러 게이트를 검증해줘" data-gate-demo="1">단가 차단 + 변경 제안 게이트 검증</button>
+                  <button type="button" class="chip chat-quick-chip" data-prompt="단가 보호(STRICT) 마스킹이 정상 적용되었는지 확인하고 데모 변경 제안 컴파일러 게이트를 검증해줘" data-gate-demo="1">단가 가림 확인</button>
                   <button type="button" class="chip chat-quick-chip" data-prompt="설계변경 증빙 관점에서 발주처 검토 시 가장 먼저 확인해야 할 리스크 3가지를 짚어줘" data-gate-demo="0">설계변경 핵심 리스크 3선</button>
                   <label class="toggle-check" style="margin-left: auto; font-size: 11.5px;">
                     <input id="chk-chat-gate-demo" type="checkbox" />
-                    <span>데모 컴파일러 게이트 제안 검증 포함</span>
+                    <span>샘플 변경 제안 검증</span>
                   </label>
                 </div>
 
                 <div class="chat-composer">
-                  <textarea id="input-chat-prompt" class="text-input chat-textarea" rows="2" maxlength="16000" placeholder="질문이나 검토 요청을 입력하세요 (Ctrl+Enter 전송 · 외부 인증파일 비접근)"></textarea>
+                  <textarea id="input-chat-prompt" class="text-input chat-textarea" rows="2" maxlength="16000" aria-label="검토 질문" placeholder="검토할 내용을 입력하세요. Ctrl + Enter로 요청합니다."></textarea>
                   <div class="chat-composer-actions">
                     <button id="btn-chat-stop" class="btn btn-outline hidden" type="button">실행 중단</button>
-                    <button id="btn-chat-send" class="btn btn-primary" type="button">전송 · 스트리밍</button>
+                    <button id="btn-chat-send" class="btn btn-primary" type="button">검토 요청</button>
                   </div>
                 </div>
               </div>
@@ -774,7 +825,7 @@
           <div class="card card-accent">
             <div class="card-head">
               <div>
-                <h2>연결 가능한 로컬 AI 에이전트 (5종)</h2>
+                <h2>연결 환경과 단가 보호</h2>
                 <p id="agent-hub-meta" class="card-sub">읽기 전용 PATH 탐색 중… (외부 인증파일 접근 0회)</p>
               </div>
               <div class="actions-inline">
@@ -891,13 +942,13 @@
         <section id="panel-reality" class="panel" role="tabpanel">
           <div class="section-head">
             <div>
-              <h1>현장 도면 분석 · 실측 핀 &amp; E2EE 공유</h1>
-              <p class="muted">SVG 도면의 실 면적(Shoelace 정밀 다각형)과 창호 기호를 추출하고, 현장 사진의 EXIF·GPS를 물리 말소한 뒤 Rev A→B 핀 매핑과 브라우저 단독 AES-256-GCM 검증을 수행합니다.</p>
+              <h1>현장 사진과 도면</h1>
+              <p class="muted">예시 평면도에 위치를 찍고 현장 사진과 변경 요청을 묶습니다. 생성한 자료는 자동으로 전송되지 않습니다.</p>
             </div>
             <div class="actions-inline">
-              <button id="btn-run-reality" class="btn btn-primary" type="button">EXIF 말소 + 핀 봉인 + E2EE 생성</button>
-              <button id="btn-reality-svg-demo" class="btn btn-secondary" type="button">SVG 도면 파싱·보정 샘플</button>
-              <button id="btn-sidecar-status" class="btn btn-outline" type="button">로컬 비전 사이드카 상태</button>
+              <button id="btn-run-reality" class="btn btn-primary" type="button">예시 사진으로 만들기</button>
+              <button id="btn-reality-svg-demo" class="btn btn-secondary" type="button">SVG 분석 예시</button>
+              <button id="btn-sidecar-status" class="btn btn-outline" type="button">도면 인식 연결 확인</button>
             </div>
           </div>
 
@@ -950,10 +1001,10 @@
           <div class="split-grid">
             <div class="card">
               <div class="card-head">
-                <h2>A-103 3층 평면도 (클릭해 핀 배치)</h2>
+                <h2>3층 평면도 · 위치 선택</h2>
                 <div class="filter-group" id="reality-rev-toggle">
-                  <button class="chip active" data-rev="A" type="button">A안 · 당초 (Rev A)</button>
-                  <button class="chip" data-rev="B" type="button">B안 · 여백이동 (Rev B)</button>
+                  <button class="chip active" data-rev="A" type="button">당초 A</button>
+                  <button class="chip" data-rev="B" type="button">변경 B</button>
                 </div>
               </div>
               <div class="blueprint-stage">
@@ -971,10 +1022,10 @@
                   <g id="bp-rooms-group">
                     <rect x="48" y="38" width="504" height="304" fill="#131315" stroke="#5A5A63" stroke-width="2" />
                     <rect id="bp-corridor-rect" x="120" y="95" width="300" height="190" fill="rgba(154,153,255,0.10)" stroke="#9A99FF" stroke-width="1.5" />
-                    <text id="bp-corridor-label" x="132" y="116" fill="#C6C6CC" font-size="12" font-family="monospace">ROOM 3F-CORRIDOR · WALL-STUDS-304 · X3-Y2</text>
+                    <text id="bp-corridor-label" x="132" y="116" fill="#C6C6CC" font-size="12" font-family="monospace">3층 복도　/　벽체 304</text>
                     <rect x="420" y="95" width="132" height="190" fill="#18181B" stroke="#3A3A3F" stroke-width="1.5" />
-                    <text x="432" y="116" fill="#A8A8B0" font-size="11" font-family="monospace">MECH-302</text>
-                    <text id="bp-rev-tag" x="60" y="60" fill="#A8A8B0" font-size="11" font-family="monospace">SHEET A-103 · REV-A (18,000 × 12,000 mm)</text>
+                    <text x="432" y="116" fill="#A8A8B0" font-size="11" font-family="monospace">기계실 302</text>
+                    <text id="bp-rev-tag" x="60" y="60" fill="#A8A8B0" font-size="11" font-family="monospace">A-103　/　당초 A · 18,000 × 12,000 mm</text>
                   </g>
                   <g id="bp-pin-marker" transform="translate(276, 182)">
                     <circle r="16" fill="rgba(240,184,92,0.18)" stroke="#F0B85C" stroke-width="1.5" />
@@ -984,22 +1035,22 @@
                   </g>
                 </svg>
               </div>
-              <div id="reality-coord-readout" class="muted mono" style="margin-top: var(--space-chip);">핀 좌표: norm_xy=[0.460, 0.480] · world_mm=[8280, 5760] · 3F-CORRIDOR</div>
+              <div id="reality-coord-readout" class="muted" role="status" style="margin-top: var(--space-chip);">A안 · 3층 복도　가로 8,280 mm　세로 5,760 mm</div>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h2>현장 사진 업로드 &amp; 변경 요청 메모</h2>
-                <span class="badge badge-ok">EXIF · GPS 0바이트 물리 말소</span>
+                <h2>사진과 변경 요청</h2>
+                <span id="photo-status" class="badge badge-neutral">예시 사진</span>
               </div>
               <div class="upload-slot" style="margin-bottom: var(--space-panel);">
-                <label class="slot-label" for="input-reality-photo">현장 사진 선택 (.jpg / .png · 미선택 시 카나리 샘플 자동 생성)</label>
+                <label class="slot-label" for="input-reality-photo">사진 선택 (.jpg 또는 .png)</label>
                 <input id="input-reality-photo" type="file" accept="image/png,image/jpeg" />
-                <div id="reality-photo-name" class="muted mono">미선택 (EXIF/GPS 카나리 포함 합성 현장 사진 사용)</div>
+                <div id="reality-photo-name" class="muted mono">사진을 선택하면 실제 사진으로 바뀝니다.</div>
               </div>
               <div class="control-group" style="margin-bottom: var(--space-panel);">
                 <label for="input-reality-memo">설계변경 · 시공 확인 요청 메모</label>
-                <input id="input-reality-memo" class="text-input" type="text" value="3층 복도 칸막이벽 경량스터드 +12㎡ 증량 요청 (현장 실측 사진 첨부)" />
+                <textarea id="input-reality-memo" class="text-input" rows="3" maxlength="600" placeholder="예) 3층 복도 칸막이 추가. 변경 수량 확인을 요청합니다."></textarea>
               </div>
               <div id="reality-photo-preview-wrap" class="photo-preview-wrap hidden">
                 <img id="reality-clean-img" alt="EXIF 물리 말소 완료 현장 사진" class="clean-photo-img" />
@@ -1014,7 +1065,7 @@
 
             <div class="card">
               <div class="card-head">
-                <h2>Zero-Knowledge E2EE #k= 공유 봉투 (브라우저 WebCrypto 단독 검증)</h2>
+                <h2>암호화한 공유 자료</h2>
                 <div class="actions-inline">
                   <button id="btn-copy-e2ee-key" class="btn btn-sm btn-outline" type="button">#k= 키 복사</button>
                   <button id="btn-webcrypto-open" class="btn btn-sm btn-secondary" type="button">WebCrypto 직접 복호화</button>
@@ -1042,12 +1093,17 @@
       </main>
 
       <footer class="footer">
-        <span>ArchOS · 로컬 결정론적 건설 내역·증빙 워크스페이스 · 공식 인허가 문서가 아닌 보조 검증 기록입니다.</span>
-        <span class="mono">unsafe_code=forbid · 60-digit Exact Decimal · Zero Telemetry</span>
+        <span>ArchOS · 설계 검토용 자료입니다. 공식 승인이나 인허가를 대신하지 않습니다.</span>
+        <span class="mono">로컬 작업 공간</span>
       </footer>
     </div>
   </div>
 
+  <dialog id="rv-dialog" aria-labelledby="rv-dialog-title"><div class="rv-line"><h2 id="rv-dialog-title"></h2><button id="rv-close">닫기</button></div><div id="rv-body"></div></dialog>
+  <script src="/assets/review/review-core.js"></script>
+  <script src="/assets/review/report.js"></script>
+  <script src="/assets/review/drawing.js"></script>
+  <script src="/assets/review/review.js"></script>
   <script src="/assets/app.js"></script>
 </body>
 </html>

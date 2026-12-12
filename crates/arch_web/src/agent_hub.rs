@@ -187,6 +187,7 @@ pub struct StartRunInput {
     pub after_xlsx_name: Option<String>,
     pub timeout_secs: Option<u64>,
     pub run_compiler_gate_demo: bool,
+    pub review_only: bool,
     pub now_utc: String,
 }
 
@@ -460,6 +461,7 @@ impl AgentRunHub {
             after_xlsx_name: input.after_xlsx_name,
             timeout_secs,
             run_compiler_gate_demo: input.run_compiler_gate_demo,
+            review_only: input.review_only,
         };
 
         // COS VSM-04: worker holds Weak<AgentRunHub> so Hub Drop fires cleanly on server exit!

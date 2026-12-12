@@ -443,6 +443,41 @@ async fn route_css() -> Response {
 async fn route_js() -> Response {
     asset_response(APP_JS, "application/javascript; charset=utf-8")
 }
+async fn review_asset(axum::extract::Path(path): axum::extract::Path<String>) -> Response {
+    const JS: &str = "application/javascript; charset=utf-8";
+    match path.as_str() {
+        "review-core.js" => asset_response(include_bytes!("../assets/review-core.js"), JS),
+        "report.js" => asset_response(include_bytes!("../assets/report.js"), JS),
+        "report.css" => asset_response(
+            include_bytes!("../assets/report.css"),
+            "text/css; charset=utf-8",
+        ),
+        "report-regular.ttf" => asset_response(
+            include_bytes!("../assets/report-fonts/Pretendard-Regular.ttf"),
+            "font/ttf",
+        ),
+        "report-bold.ttf" => asset_response(
+            include_bytes!("../assets/report-fonts/Pretendard-Bold.ttf"),
+            "font/ttf",
+        ),
+        "report-font-license.txt" => asset_response(
+            include_bytes!("../assets/report-fonts/Pretendard-LICENSE.txt"),
+            "text/plain; charset=utf-8",
+        ),
+        "review.js" => asset_response(include_bytes!("../assets/review.js"), JS),
+        "drawing.js" => asset_response(include_bytes!("../assets/drawing.js"), JS),
+        "review.css" => asset_response(
+            include_bytes!("../assets/review.css"),
+            "text/css; charset=utf-8",
+        ),
+        "sample.pdf" => asset_response(include_bytes!("../assets/sample.pdf"), "application/pdf"),
+        "pdf.min.mjs" => asset_response(include_bytes!("../assets/pdfjs/pdf.min.mjs"), JS),
+        "pdf.worker.min.mjs" => {
+            asset_response(include_bytes!("../assets/pdfjs/pdf.worker.min.mjs"), JS)
+        }
+        _ => include!(concat!(env!("OUT_DIR"), "/pdf_resources.rs")),
+    }
+}
 async fn route_icon_svg() -> Response {
     asset_response(ICON_SVG, "image/svg+xml; charset=utf-8")
 }
@@ -1871,6 +1906,8 @@ struct AgentRunStartReq {
     after_xlsx_b64: Option<String>,
     #[serde(default)]
     run_compiler_gate_demo: bool,
+    #[serde(default)]
+    review_only: bool,
 }
 
 async fn route_agent_run_start(
@@ -1887,6 +1924,25 @@ async fn route_agent_run_start(
             ),
         );
     };
+    if req.review_only
+        && (req.thread_id.is_some()
+            || req.xlsx_name.is_some()
+            || req.after_xlsx_name.is_some()
+            || req.xlsx_b64.is_some()
+            || req.after_xlsx_b64.is_some()
+            || req.run_compiler_gate_demo
+            || req.price_mode.as_deref() != Some("STRICT")
+            || !matches!(
+                adapter,
+                ChatAgentKind::OllamaLocal | ChatAgentKind::ClaudeCode | ChatAgentKind::CodexCli
+            ))
+    {
+        return json_err(
+            StatusCode::BAD_REQUEST,
+            "REVIEW_CONTEXT",
+            "가림 검토에는 새 대화와 가린 질문만 사용할 수 있습니다.",
+        );
+    }
     let (price_mode, price_mode_label) = match req.price_mode.as_deref() {
         None => (PriceBlindMode::StrictQuantityOnly, "STRICT".to_owned()),
         Some(m) if m.eq_ignore_ascii_case("STRICT") => {
@@ -1995,6 +2051,7 @@ async fn route_agent_run_start(
         after_xlsx_name: req.after_xlsx_name,
         timeout_secs: req.timeout_secs,
         run_compiler_gate_demo: req.run_compiler_gate_demo,
+        review_only: req.review_only,
         now_utc,
     }) {
         Ok(summary) => json_ok(&summary),
@@ -3296,6 +3353,7 @@ fn build_router_with_sidecar(
         .route("/assets/icon.svg", get(route_icon_svg))
         .route("/assets/app.css", get(route_css))
         .route("/assets/app.js", get(route_js))
+        .route("/assets/review/{*path}", get(review_asset))
         .route("/live", get(route_live))
         .route("/api/v1/health", post(route_health))
         .route("/api/v1/demo/health", post(route_demo_health))
@@ -4477,6 +4535,18 @@ trailer << /Size 4 /Root 1 0 R >>\nstartxref\n187\n%%EOF\n";
         // 2. Invalid adapter / model flag injection / bad price_mode / cloud OFF / unverified adapters MUST fail closed
         for (bad_body, expected_status) in [
             (
+                r#"{"adapter":"OLLAMA_LOCAL","review_only":true,"prompt":"검토","price_mode":"STRICT","xlsx_b64":"YQ=="}"#,
+                StatusCode::BAD_REQUEST,
+            ),
+            (
+                r#"{"adapter":"OLLAMA_LOCAL","review_only":true,"prompt":"검토","price_mode":"STRICT","thread_id":"old"}"#,
+                StatusCode::BAD_REQUEST,
+            ),
+            (
+                r#"{"adapter":"OLLAMA_LOCAL","review_only":true,"prompt":"검토","price_mode":"OFF"}"#,
+                StatusCode::BAD_REQUEST,
+            ),
+            (
                 r#"{"adapter":"EVIL_AGENT","prompt":"hi"}"#,
                 StatusCode::BAD_REQUEST,
             ),
@@ -4666,6 +4736,7 @@ trailer << /Size 4 /Root 1 0 R >>\nstartxref\n187\n%%EOF\n";
                 after_xlsx_name: None,
                 timeout_secs: Some(30),
                 run_compiler_gate_demo: false,
+                review_only: false,
                 now_utc: "2026-12-02T04:30:00Z".to_owned(),
             })
             .map_err(|(_, c, m)| format!("{c}: {m}"))?;
