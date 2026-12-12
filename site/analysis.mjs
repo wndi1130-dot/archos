@@ -1,3 +1,8 @@
+export function headerLocation(rows){
+  if(!Array.isArray(rows)||rows.length!==2||!rows.every(n=>Number.isSafeInteger(n)&&n>0)||rows[1]<rows[0])return "위치 미확인";
+  return rows[0]===rows[1]?rows[0]+"행":rows[0]+"~"+rows[1]+"행";
+}
+
 export function overlay(oldPage,newPage) {
   if(oldPage.length!==newPage.length || !oldPage.length || oldPage.length%4)throw Error("두 도면 크기가 다릅니다.");
   const out=new Uint8ClampedArray(oldPage.length);let added=0,removed=0;

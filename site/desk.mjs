@@ -1,5 +1,5 @@
 import {makeHwpx} from "./hwpx.mjs";
-import {quantities,overlay,handoff,timeline} from "./analysis.mjs";
+import {quantities,overlay,handoff,timeline,headerLocation} from "./analysis.mjs";
 const $=id=>document.getElementById(id);
 const desk=window.reviewDesk, drawing=window.ArchDrawing;
 const tool=$("extras"), status=$("tools-status");
@@ -28,7 +28,7 @@ function healthSummary(results){
   return results.map((r,n)=>{
     const problems=r.items.map(item=>item.row+"행 · "+item.name+" · 원본 "+item.declared_total+" / 재계산 "+item.recomputed_total);
     const warnings=r.findings.map(x=>[x.row?x.row+"행":"",x.cell,x.message||x.code].filter(Boolean).join(" "));
-    return [(n?"변경":"당초")+" · "+r.sheet+" · 머리글 "+r.headers.join(", ")+"행",
+    return [(n?"변경":"당초")+" · "+(r.sheet||"시트명 미확인")+" · 머리글 "+headerLocation(r.headers),
       r.summary.item_count+"개 품목 · 오류 "+r.summary.error_count+"개 · 경고 "+r.summary.warning_count+"개",
       ...problems,...warnings].join("\n");
   }).join("\n\n");

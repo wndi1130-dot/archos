@@ -4,6 +4,12 @@ import {readFile} from "node:fs/promises";
 import "../crates/arch_web/assets/review-core.js";
 import {overlay,quantities,handoff,timeline} from "../site/analysis.mjs";
 const {nextEdition}=ArchReview;
+test("머리글이 한 줄일 때 중복 표기를 없애고 추적할 수 없을 때 명시함",async()=>{
+  const {headerLocation}=await import("../site/analysis.mjs");
+  assert.equal(headerLocation([1,1]),"1행");
+  assert.equal(headerLocation([3,4]),"3~4행");
+  assert.equal(headerLocation(null),"위치 미확인");
+});
 
 test("PDF 두 판의 추가·삭제 및 크기 불일치를 구분함",()=>{
   const page=colors=>Uint8ClampedArray.from(colors.flatMap(v=>[v,v,v,255]));
