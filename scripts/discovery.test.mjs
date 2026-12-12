@@ -6,6 +6,13 @@ import {topics} from "../site/topics.mjs";
 
 const home=await readFile(new URL("../site/index.html",import.meta.url),"utf8");
 const files=discoveryFiles(home);
+test("GitHub에서 읽는 두 안내 파일은 사이트와 같은 원문임",async()=>{
+  for(const name of ["llms.txt","llms-full.txt"]){
+    const copy=await readFile(new URL("../"+name,import.meta.url),"utf8");
+    assert.equal(copy.replaceAll("\r\n","\n"),files.get(name),
+      "안내 내용을 수정한 뒤 node scripts/discovery.mjs --sync 를 실행하세요.");
+  }
+});
 const guides=["guide","en"];
 const routes=[...files.get("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const page=address=>files.get(address.slice(base.length)+(address.endsWith("/")?"index.html":""));

@@ -51,7 +51,7 @@ The [one-page brief](docs/demo/ArchOS_Glessner.pdf) groups the wall and paint un
 
 Browse the guides for [Excel BOQ comparison](https://wndi1130-dot.github.io/archos/en/boq-comparison/), [estimate checks](https://wndi1130-dot.github.io/archos/en/cost-audit/), [PDF drawing overlays](https://wndi1130-dot.github.io/archos/en/pdf-overlay/), [IFC quantities](https://wndi1130-dot.github.io/archos/en/ifc-quantities/), [client briefs](https://wndi1130-dot.github.io/archos/en/change-report/) and [revision history](https://wndi1130-dot.github.io/archos/en/revision-history/).
 
-[Documentation index](https://wndi1130-dot.github.io/archos/llms.txt) · [Full text](https://wndi1130-dot.github.io/archos/llms-full.txt) · [Schema.org JSON-LD](https://wndi1130-dot.github.io/archos/archos.json)
+[Documentation index](llms.txt) · [Full bilingual text on GitHub](llms-full.txt) · [Schema.org JSON-LD](https://wndi1130-dot.github.io/archos/archos.json)
 
 - Recalculate totals with decimal arithmetic and trace discrepancies across cost sheets.
 - Compare revisions and export an Excel change schedule.

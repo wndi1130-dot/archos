@@ -1,5 +1,7 @@
 // A single set of verified task descriptions drives the human and machine-readable guides.
 import {locales, resources, topics} from "../site/topics.mjs";
+import {readFile, writeFile} from "node:fs/promises";
+import {pathToFileURL} from "node:url";
 
 export const base="https://wndi1130-dot.github.io/archos/";
 const repo="https://github.com/wndi1130-dot/archos";
@@ -112,6 +114,8 @@ ${locales.en.usage}
 
 - [ArchOS](${base})
 - [GitHub](${repo}): MIT OR Apache-2.0
+- [GitHub documentation](${repo}/blob/main/docs/web.md): web features, browser storage and limitations
+- [English README](${repo}/blob/main/README.en.md): setup and examples
 - [Windows x64](${windows}): unsigned preview, installer and portable ZIP
 - [Structured data](${absolute("archos.json")}): Schema.org JSON-LD
 - [Sitemap](${absolute("sitemap.xml")})
@@ -157,4 +161,13 @@ ${urls.map(url=>"  <url><loc>"+esc(url)+"</loc></url>").join("\n")}
 `);
   result.set("robots.txt","User-agent: *\nAllow: /\nSitemap: "+absolute("sitemap.xml")+"\n");
   return result;
+}
+
+// Explicit maintainer action only. Normal imports and builds never edit tracked files.
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url && process.argv[2]==="--sync"){
+  const home=await readFile(new URL("../site/index.html",import.meta.url),"utf8");
+  const bundle=discoveryFiles(home);
+  for(const name of ["llms.txt","llms-full.txt"]){
+    await writeFile(new URL("../"+name,import.meta.url),bundle.get(name));
+  }
 }

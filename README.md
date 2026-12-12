@@ -64,7 +64,7 @@ cargo run --release -p arch_web -- --port 8770
 | 도면과 모델에서 변경 근거를 어떻게 찾나요? | [신구 PDF 도면 비교](https://wndi1130-dot.github.io/archos/guide/pdf-overlay/) · [IFC 물량 확인](https://wndi1130-dot.github.io/archos/guide/ifc-quantities/) |
 | 발주처와 담당자에게 각각 어떤 자료를 보내나요? | [A4 설명서와 한글 HWPX](https://wndi1130-dot.github.io/archos/guide/change-report/) · [판 관리와 CSV 인계](https://wndi1130-dot.github.io/archos/guide/revision-history/) |
 
-[전체 가이드](https://wndi1130-dot.github.io/archos/guide/) · [English guide](https://wndi1130-dot.github.io/archos/en/) · [AI용 문서 목록](https://wndi1130-dot.github.io/archos/llms.txt) · [한·영 통합 텍스트](https://wndi1130-dot.github.io/archos/llms-full.txt)
+[전체 가이드](https://wndi1130-dot.github.io/archos/guide/) · [English guide](https://wndi1130-dot.github.io/archos/en/) · [AI용 문서 목록](llms.txt) · [GitHub에서 한·영 안내 전문 읽기](llms-full.txt)
 
 ## 실무에서 쓰는 도구
 

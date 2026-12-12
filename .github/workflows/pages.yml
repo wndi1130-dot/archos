@@ -2,7 +2,7 @@ name: ArchOS Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**','scripts/build-site.mjs','scripts/discovery.mjs','scripts/check-site-links.mjs','scripts/check-wasm-site.mjs','scripts/*.test.mjs','crates/**','docs/demo/**','docs/showcase/**','Cargo.*','.github/workflows/pages.yml']
+    paths: ['site/**','llms*.txt','scripts/build-site.mjs','scripts/discovery.mjs','scripts/check-site-links.mjs','scripts/check-wasm-site.mjs','scripts/*.test.mjs','crates/**','docs/demo/**','docs/showcase/**','Cargo.*','.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

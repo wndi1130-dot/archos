@@ -1,0 +1,56 @@
+# ArchOS — 건축 설계변경 검토 / Construction change review
+
+> ArchOS는 건축사사무소와 건설 현장의 설계·적산·공무 담당자를 위한 무료 오픈소스 프로그램입니다. 엑셀 내역서 두 판을 대조하고 PDF 도면에서 근거를 골라 발주처용 자료를 만듭니다. ArchOS is a free, open-source tool for architects, estimators and quantity surveyors. Compare two Excel bills of quantities (BOQs), mark the supporting PDF drawing and prepare a one-page cost change report.
+
+웹 작업대는 한국어로 제공되며 설치와 회원가입 없이 사용할 수 있습니다. 계산에는 자바스크립트와 WebAssembly가 필요합니다.
+The workbench and reports are in Korean. The browser version requires JavaScript and WebAssembly. No account or installation is required.
+
+## Official links
+
+- [ArchOS](https://wndi1130-dot.github.io/archos/)
+- [GitHub](https://github.com/wndi1130-dot/archos): MIT OR Apache-2.0
+- [GitHub documentation](https://github.com/wndi1130-dot/archos/blob/main/docs/web.md): web features, browser storage and limitations
+- [English README](https://github.com/wndi1130-dot/archos/blob/main/README.en.md): setup and examples
+- [Windows x64](https://github.com/wndi1130-dot/archos/releases/tag/v0.1.0-preview.2): unsigned preview, installer and portable ZIP
+- [Structured data](https://wndi1130-dot.github.io/archos/archos.json): Schema.org JSON-LD
+- [Sitemap](https://wndi1130-dot.github.io/archos/sitemap.xml)
+- [Full bilingual guide](https://wndi1130-dot.github.io/archos/llms-full.txt)
+
+## 건축 설계변경 실무 가이드
+
+- [건축 설계변경 실무 가이드](https://wndi1130-dot.github.io/archos/guide/)
+- [당초·변경 내역서 비교와 공사비 증감 대비표 만들기](https://wndi1130-dot.github.io/archos/guide/boq-comparison/): 엑셀 공사내역서 두 개를 비교하면 수량 변경, 단가 변경, 추가·삭제 품목을 찾을 수 있습니다. ArchOS에서 공사비 증감 비교표를 확인하고 변경내역서를 XLSX로 내려받으세요.
+- [공사비 내역서 검산과 수량·단가 오류 확인](https://wndi1130-dot.github.io/archos/guide/cost-audit/): 건축 적산이나 견적서 검토 중 합계가 다르면 ArchOS에서 내역서의 원본 금액과 재계산 금액을 비교하세요. 시트와 머리글 위치를 확인하면 어떤 행을 다시 봐야 하는지 알 수 있습니다.
+- [설계변경 전후 PDF 도면 겹쳐 보기](https://wndi1130-dot.github.io/archos/guide/pdf-overlay/): CAD에서 출력한 신구 도면을 비교할 때 ArchOS의 PDF 겹쳐 보기로 추가·삭제된 선 후보를 찾을 수 있습니다. 도면 차이 비교와 비용 근거 지정은 별도 단계입니다.
+- [설계변경 사유와 공사비 증감액을 A4 한 장에 정리하기](https://wndi1130-dot.github.io/archos/guide/change-report/): 발주처에 제출할 설계변경 사유서를 준비할 때 ArchOS에서 도면 일부와 공종별 증감 내역을 한 장에 정리할 수 있습니다. 인쇄용 PDF와 한글에서 편집할 HWPX 요약의 용도가 다릅니다.
+- [BIM 모델의 IFC 물량과 단위 확인하기](https://wndi1130-dot.github.io/archos/guide/ifc-quantities/): IFC 파일에 기록된 길이, 면적, 부피, 개수를 ArchOS에서 찾아 내역서의 수량과 대조할 수 있습니다. BIM 물량 산출표를 검토할 때 단위와 값의 출처부터 확인하세요.
+- [설계변경 이력과 회의 기록을 저장하고 인계하기](https://wndi1130-dot.github.io/archos/guide/revision-history/): ArchOS에서 내역서 판과 도면 근거, 회의 결정을 함께 보관하고 인계표를 CSV로 내려받을 수 있습니다. 이전 판의 확인 상태가 언제 달라지는지도 확인하세요.
+
+웹에서는 XLSX와 도면을 브라우저에서 처리합니다. 저장을 선택하면 같은 출처의 다른 GitHub Pages 사이트와 브라우저 저장 공간을 공유할 수 있습니다. 기밀 자료는 로컬 버전에서 검토하세요.
+
+샘플은 3층 회의실입니다. 영상과 결과 PDF는 글레스너 하우스 공개 실측도를 쓰며 두 예제의 공사비는 모두 가상입니다.
+
+## Construction change review guide
+
+- [Construction change review guide](https://wndi1130-dot.github.io/archos/en/)
+- [Compare original and revised Excel bills of quantities](https://wndi1130-dot.github.io/archos/en/boq-comparison/): ArchOS compares two construction cost estimates in XLSX format. See how changed quantities, unit prices, additions and deletions affect the total, then export a change schedule.
+- [Audit construction estimate totals and unit prices](https://wndi1130-dot.github.io/archos/en/cost-audit/): Check an Excel BOQ for differences between declared and recalculated amounts. ArchOS identifies the selected sheet, header rows and line items that need another look.
+- [Overlay two PDF drawing revisions and locate changes](https://wndi1130-dot.github.io/archos/en/pdf-overlay/): Compare architectural floor plans exported from CAD. ArchOS highlights possible additions and removals so you can mark evidence for a cost change.
+- [Prepare a one-page design change report for a client](https://wndi1130-dot.github.io/archos/en/change-report/): Combine the drawing detail, reasons for the change and cost breakdown in an A4 PDF. ArchOS also exports an editable Korean HWPX text summary.
+- [Inspect quantity values in an IFC building model](https://wndi1130-dot.github.io/archos/en/ifc-quantities/): Check explicit BIM quantity records against a cost estimate. ArchOS reads supported length, area, volume and count entries in IFC STEP files.
+- [Track estimate revisions and hand over meeting decisions](https://wndi1130-dot.github.io/archos/en/revision-history/): Keep drawing references and decisions with a cost revision in ArchOS. Export a CSV handover for an internal review team.
+
+The web app processes spreadsheets and drawings in your browser. Saved records may share browser storage with other GitHub Pages projects on the same origin. Use the local version for confidential files.
+
+The interactive sample uses a third-floor meeting room. The video and sample PDF use a public drawing of Glessner House. Both examples use fictional costs.
+
+## Sample files and workbench
+
+- [3층 회의실 샘플 / Interactive meeting room sample](https://wndi1130-dot.github.io/archos/review.html?sample=1)
+- [내 엑셀 파일 비교하기 / Open the workbench](https://wndi1130-dot.github.io/archos/review.html)
+- [당초 내역서 XLSX / Original BOQ (XLSX)](https://wndi1130-dot.github.io/archos/before.xlsx)
+- [변경 내역서 XLSX / Revised BOQ (XLSX)](https://wndi1130-dot.github.io/archos/after.xlsx)
+- [글레스너 하우스 평면도 PDF / Glessner House floor plan (PDF)](https://wndi1130-dot.github.io/archos/A-101_Glessner.pdf)
+- [발주처용 설계변경 설명서 PDF / Example change report (PDF)](https://wndi1130-dot.github.io/archos/ArchOS_Glessner.pdf)
+- [1분 시연 영상 / One-minute demo](https://wndi1130-dot.github.io/archos/ArchOS-60s.mp4)
+- [도면 출처와 가상 내역 / Drawing credits and example data](https://github.com/wndi1130-dot/archos/tree/main/docs/demo)
