@@ -1,0 +1,74 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['packaging/**', '.github/workflows/preview.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check and build
+        shell: pwsh
+        run: |
+          node --test scripts/review.test.mjs scripts/report.test.mjs
+          if ($LASTEXITCODE) { throw 'Review tests failed' }
+          cargo build --release --locked -p arch_web
+      - name: Package for the current user
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path -LiteralPath $compiler)) {
+            choco install innosetup --version=6.4.3 -y --no-progress
+            if ($LASTEXITCODE) { throw 'Installer compiler unavailable' }
+          }
+          New-Item -ItemType Directory -Path portable/licenses,packages -Force | Out-Null
+          Copy-Item target/release/arch_web.exe portable/ArchOS.exe
+          Copy-Item crates/arch_web/assets/favicon.ico portable/ArchOS.ico
+          Copy-Item packaging/START.txt,LICENSE-APACHE,LICENSE-MIT portable
+          Copy-Item crates/arch_web/assets/report-fonts/Pretendard-LICENSE.txt portable/licenses
+          Copy-Item crates/arch_web/assets/pdfjs/LICENSE portable/licenses/PDFjs.txt
+          Copy-Item crates/arch_web/assets/pdfjs/cmaps/LICENSE portable/licenses/CMaps.txt
+          Get-ChildItem crates/arch_web/assets/pdfjs/standard_fonts -Filter 'LICENSE*' | Copy-Item -Destination portable/licenses
+          Compress-Archive -Path portable/* -DestinationPath packages/ArchOS-Portable-x64.zip
+          & $compiler packaging/ArchOS.iss
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+      - name: Exercise both archives and uninstall
+        shell: pwsh
+        run: |
+          function Test-ArchOSPackage([string]$exe, [int]$port) {
+            $child = Start-Process -FilePath $exe -ArgumentList "--port $port" -PassThru -WindowStyle Hidden
+            try {
+              $deadline = [DateTime]::UtcNow.AddSeconds(25)
+              do {
+                if ($child.HasExited) { throw 'Unexpected exit' }
+                try { $page = Invoke-WebRequest "http://127.0.0.1:$port/" -TimeoutSec 3; break }
+                catch { Start-Sleep -Milliseconds 400 }
+              } while ([DateTime]::UtcNow -lt $deadline)
+              if ($child.HasExited -or $page.Content -notmatch 'rv-desk') { throw 'Missing review screen' }
+              $sample = Invoke-WebRequest "http://127.0.0.1:$port/assets/review/sample.pdf" -TimeoutSec 10
+              if ($sample.StatusCode -ne 200 -or $sample.RawContentLength -lt 10000) { throw 'Missing drawing' }
+              Write-Host "ArchOS ready on $port. Sample bytes $($sample.RawContentLength)"
+            } finally { if (!$child.HasExited) { $child.Kill(); $child.WaitForExit(5000) | Out-Null }; $child.Dispose() }
+          }
+          Expand-Archive packages/ArchOS-Portable-x64.zip -DestinationPath unpacked
+          Test-ArchOSPackage "$PWD\unpacked\ArchOS.exe" 18791
+          $dst = "$env:RUNNER_TEMP\ArchOS Test"
+          $setup = Start-Process packages/ArchOS-Setup-x64.exe -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dst`"" -WindowStyle Hidden -PassThru
+          if (!$setup.WaitForExit(90000) -or $setup.ExitCode) { throw 'Installation failed' }
+          Test-ArchOSPackage "$dst\ArchOS.exe" 18792
+          $un = Start-Process "$dst\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -WindowStyle Hidden -PassThru
+          if (!$un.WaitForExit(90000) -or $un.ExitCode -or (Test-Path -LiteralPath "$dst\ArchOS.exe")) { throw 'Uninstall failed' }
+          Get-ChildItem packages -File | ForEach-Object { (Get-FileHash $_.FullName).Hash.ToLower() + '  ' + $_.Name } | Set-Content SHA256SUMS.txt -Encoding ascii
+          Copy-Item SHA256SUMS.txt packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ArchOS-Windows
+          path: packages/
+          if-no-files-found: error

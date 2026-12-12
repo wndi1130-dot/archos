@@ -18,12 +18,24 @@
     return (units < 0n ? "-" : "") + digits.slice(0, -scale) + (fraction ? "." + fraction : "");
   }
   function fmt(value) {
-    const [num, fraction] = money([value]).split(".");
+    value=money([value]);
+    const [num, fraction] = value.split(".");
     return (num.startsWith("-") || value === "0" ? "" : "+") +
       BigInt(num).toLocaleString("ko-KR").replace(/^0$/, num === "-0" ? "-0" : "0") +
       (fraction ? "." + fraction : "") + "원";
   }
   const visibleRows = diff => diff.rows.filter(r => r.status !== "SAME" || r.needs_human);
+  function validAmounts(diff) {
+    try {
+      return Array.isArray(diff.rows) && diff.rows.every(r => {
+        for(const key of ["before_qty","after_qty","before_unit_price","after_unit_price"]) {
+          if(r[key]!=null)money([r[key]]);
+        }
+        return (r.status!=="SAME" || money([r.delta_amount])==="0") &&
+          money([r.before_amount,r.delta_amount])===money([r.after_amount]);
+      });
+    }catch{return false;}
+  }
   const amount = (rev, group) => money(group.items.map(i => rev.rows[i].delta_amount));
   function totals(rev) {
     const all = rev.rows.map(row => row.delta_amount);
@@ -83,7 +95,7 @@
       const sheetsMatch = diff.before_sheet === prev.diff.before_sheet && diff.after_sheet === prev.diff.after_sheet;
       for (const prior of prev.groups) {
         const g = structuredClone(prior);
-        let same = sheetsMatch;
+        let same = sheetsMatch && base===prev.diff.before_source.sha256;
         g.items = [];
         for (const j of prior.items) {
           const row = prev.rows[j], i = current.get(row.line_key);
@@ -132,5 +144,5 @@
     }).join("\n");
     return facts.length<=300?facts:rows.length+"개 품목 변경 · "+fmt(money(rows.map(r=>r.delta_amount)));
   }
-  globalThis.ArchReview = { money, fmt, amount, totals, visibleRows, nextEdition, fresh, invalidate, checkGroups, suggest, unsavedCopy, changeKind, factDraft };
+  globalThis.ArchReview = { money, fmt, amount, totals, visibleRows, validAmounts, nextEdition, fresh, invalidate, checkGroups, suggest, unsavedCopy, changeKind, factDraft };
 })();

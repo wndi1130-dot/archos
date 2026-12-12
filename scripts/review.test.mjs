@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../crates/arch_web/assets/review-core.js";
 const { totals, nextEdition, checkGroups, invalidate, money, suggest, visibleRows } = globalThis.ArchReview;
+test("상쇄되는 SAME 오류와 항목별 금액 불일치를 거부함",()=>{
+ const row={status:"SAME",before_amount:"100",after_amount:"100",delta_amount:"0"};
+ assert.equal(ArchReview.validAmounts({rows:[row]}),true);
+ assert.equal(ArchReview.validAmounts({rows:[{...row,after_amount:"101",delta_amount:"1"},{...row,after_amount:"99",delta_amount:"-1"}]}),false);
+ assert.equal(ArchReview.validAmounts({rows:[{...row,status:"CHANGED",delta_amount:"1"}]}),false);
+ assert.equal(ArchReview.validAmounts({rows:[{...row,before_qty:10}]}),false);
+ assert.equal(ArchReview.fmt("-0"),"0원");assert.equal(ArchReview.fmt("0.00"),"0원");
+});
 const row = (name, amount, idx) => ({name, line_key:name, status:"CHANGED", unit:"㎡", before_row:idx, after_row:idx,
   delta_amount:amount, before_qty:"80", after_qty:"92", path:[], reason_tags:[]});
 const diff = {project:"P1", before_source:{sha256:"1".repeat(64)},after_source:{sha256:"2".repeat(64)}, before_sheet:"A", after_sheet:"B", rows:[row("칸막이벽","660000",1),row("수성도장","360000",2),row("마감","-800000",3)]};
@@ -39,6 +47,7 @@ test("공사 ID만 같은 경우와 다른 파일은 기존 도면·설명과 �
    assert.equal(v.pdfId,"");assert.ok(v.groups.every(g=>!g.confirmed&&!g.note&&!g.box));
  }
  const linked=nextEdition({...diff,before_source:diff.after_source},r,false,true);
+ assert.ok(linked.groups.every(g=>!g.confirmed&&g.recheck));
  assert.equal(linked.pdfId,"doc1");assert.equal(linked.number,2);
 });
 test("저장 후 고친 임시 판에는 저장 시각이 남지 않는다",()=>{

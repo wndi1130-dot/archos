@@ -11,11 +11,13 @@
   const value=g=>fmt(sum(g));
   const status=g=>g.confirmed?"확인":g.recheck?"재확인":"미확인";
   const featured=()=>rev.groups.filter(g=>g.featured);
-  const session=document.querySelector('meta[name="archos-session"]').content;
+  const session=document.querySelector('meta[name="archos-session"]')?.content;
+  const web=!session;
+  const dbName=web?"archos-pages-review-v1":"archos-design-review";
   let rev=null, selected="", drawing, notify, clear, pdf=null, pending=null, dirty=false, token=0;
   let memory=[], activeAI=null, modal=0, dbPromise, saving=null;
   const db=()=>dbPromise ||= new Promise((resolve,reject)=>{
-    const req=indexedDB.open("archos-design-review",1);
+    const req=indexedDB.open(dbName,1);
     req.onupgradeneeded=()=>{for(const name of ["revisions","drawings"])req.result.createObjectStore(name);};
     req.onsuccess=()=>resolve(req.result);
     req.onerror=()=>reject(req.error);
@@ -51,6 +53,7 @@
     const prior=memory.filter(s=>s.rev.series===rev.series).length;
     $("save").textContent=saving?"저장 중…":dirty?(prior?"이전 "+prior+"판 함께 저장":"이 판 저장"):"저장됨";
     $("save").disabled=Boolean(saving)||!dirty||$("pick").disabled;
+    if(web)window.dispatchEvent(new Event("archos:change"));
   }
   function filterList(){
     const q=$("search").value.trim().toLowerCase();
@@ -169,6 +172,7 @@
     finally{if(stamp===token)lockDrawing(false);}
   }
   function open(diff,sample) {
+    if(!ArchReview.validAmounts(diff))throw Error("원본의 품목별 금액과 증감액이 일치하지 않습니다.");
     lockDrawing(false);
     const old=pending;
     const requested=$("link").checked&&!sample;
@@ -285,7 +289,13 @@
     try { saved=await transaction(["revisions"],false,rs=>rs.getAll()); }
     catch{error="저장소를 열 수 없어 현재 창의 기록만 표시합니다.";}
     if(n!==modal)return;
-    const all=[...memory].reverse().concat(saved.sort((a,b)=>b.saved.localeCompare(a.saved)||b.number-a.number).map(r=>({rev:r})));
+    const valid=saved.filter(r=>{
+      try{return typeof r.saved==="string" && checkGroups(r) && ArchReview.validAmounts(r) &&
+        r.diff.after_source.file_name && money([r.diff.summary.delta_total])===totals(r).net;}
+      catch{return false;}
+    });
+    if(valid.length!==saved.length)error="손상된 저장 기록을 목록에서 제외했습니다.";
+    const all=[...memory].reverse().concat(valid.sort((a,b)=>b.saved.localeCompare(a.saved)||b.number-a.number).map(r=>({rev:r})));
     $("body").innerHTML='<p>저장한 판을 열면 새 비교의 기준으로 사용할 수 있습니다. 원본 엑셀 내보내기는 파일을 다시 비교한 뒤 가능합니다.</p>'+
       (error?'<p>'+error+'</p>':"")+(all.length?"":"<p>저장된 판이 없습니다.</p>")+
       all.map(({rev:r,pdf:file},i)=>'<button class="rv-version" data-open="'+i+'">'+esc((r.sample?"샘플 · ":"")+r.project+" / "+r.number+"판　"+fmt(totals(r).net))+
@@ -391,7 +401,7 @@
     }});
     void ArchDrawing.example().catch(()=>$("example-plan").hidden=true);
     const nav=document.querySelector('[data-tab="diff"]');
-    nav.dataset.title="설계변경 검토";nav.parentElement.insertBefore(nav,document.querySelector('[data-tab="health"]'));
+    if(nav){nav.dataset.title="설계변경 검토";nav.parentElement.insertBefore(nav,document.querySelector('[data-tab="health"]'));}
     $("dialog").addEventListener("close",()=>{modal++;stopAI();$("body").replaceChildren();});
     on("close",close);on("save",save);on("files",()=>{$("start").hidden=!$("start").hidden;});
     on("history",history);on("preview",preview);on("details",details);on("group",editGroup);
@@ -421,7 +431,8 @@
       if(g.note.trim()&&!confirm("작성 중인 설명을 내역서의 수량과 금액으로 바꿀까요?"))return;
       g.note=text;$("note").value=text;changed();$("note").focus();
     });
-    on("ai",ai);
+    if(web)$("ai").hidden=true;
+    else on("ai",ai);
     on("confirm",()=>{
       if($("pick").disabled)return;
       const g=group();
@@ -434,4 +445,12 @@
     window.addEventListener("pagehide",e=>{stopAI();if(!e.persisted)drawing.release();});
   }
   window.reviewDesk={init,open,reset};
+  if(web)Object.assign(window.reviewDesk,{
+    current:()=>rev,
+    selected:group,
+    activeFile:()=>pdf,
+    busy:()=>saving!==null||$("pick").disabled,
+    save, dbName,
+    clearHistory:()=>transaction(["revisions","drawings"],true,(rs,ds)=>{rs.clear();ds.clear();})
+  });
 })();

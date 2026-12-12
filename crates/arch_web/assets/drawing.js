@@ -1,11 +1,11 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById("rv-"+id);
-  const base="/assets/review/";
+  const base=new URL(".",document.currentScript.src).href;
   const tasks=new WeakMap();
   const destroy=doc=>tasks.get(doc).destroy();
   async function load(blob) {
-    const pdf = await import("/assets/review/pdf.min.mjs");
+    const pdf = await import(base+"pdf.min.mjs");
     pdf.GlobalWorkerOptions.workerSrc = base+"pdf.worker.min.mjs";
     const task = pdf.getDocument({data:new Uint8Array(await blob.arrayBuffer()), cMapUrl:base+"cmaps/",
       cMapPacked:true, standardFontDataUrl:base+"standard_fonts/", isEvalSupported:false, useWasm:false,

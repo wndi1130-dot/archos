@@ -3491,6 +3491,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let (router, agent_hub) = build_router_with_sidecar(local.port(), session_token, sidecar);
     println!("ArchOS Wave 1-3 Local Workbench: http://{local}/");
+    // Double-clicking the Windows build opens the bound loopback address. CLI
+    // calls with arguments stay headless for scripts and integration tests.
+    #[cfg(windows)]
+    if std::env::args_os().len() == 1
+        && let Some(root) = std::env::var_os("SystemRoot")
+    {
+        let explorer = std::path::PathBuf::from(root).join("explorer.exe");
+        let url = format!("http://{local}/");
+        tokio::spawn(async move {
+            let mut command = tokio::process::Command::new(explorer);
+            command.arg(&url).kill_on_drop(true);
+            let timeout = std::time::Duration::from_secs(15);
+            if !matches!(
+                tokio::time::timeout(timeout, command.status()).await,
+                Ok(Ok(status)) if status.success()
+            ) {
+                eprintln!("Open {url} in a browser.");
+            }
+        });
+    }
     println!(
         "Security: loopback-only | Host+Origin+Session guarded | zero-telemetry | sidecar={sidecar_note}"
     );
