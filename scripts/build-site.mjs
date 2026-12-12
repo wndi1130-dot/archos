@@ -3,17 +3,18 @@ import { readFile, writeFile, cp, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import {discoveryFiles} from "./discovery.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const target=join(root,"dist","pages"), source=join(root,"crates/arch_web/assets");
 const wasm=resolve(process.env.ARCHOS_WASM_DIR||join(root,"dist/wasm"));
 const read=p=>readFile(p,"utf8");
 const copy=(p,d)=>cp(p,join(target,d),{recursive:true});
 await mkdir(join(target,"assets"),{recursive:true});
-for(const name of ["index.html","home.js","home.css","book.svg","plan.svg","paper.svg","desk.css","desk.mjs","analysis.mjs","calc.mjs","hwpx.mjs","hwpx-base.mjs"]){
+for(const name of ["home.js","home.css","guide.css","book.svg","plan.svg","paper.svg","desk.css","desk.mjs","analysis.mjs","calc.mjs","hwpx.mjs","hwpx-base.mjs"]){
   await copy(join(root,"site",name),name);
 }
 for(const name of ["archos_boq_bg.wasm","archos_boq.js"])await copy(join(wasm,name),name);
-for(const name of ["ArchOS-60s.mp4","cover.jpg","before.xlsx","after.xlsx","ArchOS_Glessner.pdf"])await copy(join(root,"docs/demo",name),name);
+for(const name of ["ArchOS-60s.mp4","cover.jpg","before.xlsx","after.xlsx","ArchOS_Glessner.pdf","A-101_Glessner.pdf"])await copy(join(root,"docs/demo",name),name);
 await copy(join(root,"docs/showcase/review.jpg"),"review.jpg");
 await copy(join(source,"icon.svg"),"icon.svg");
 for(const name of ["app.css","review.css","review.js","drawing.js","report.js","report.css","review-core.js","sample.pdf"])await copy(join(source,name),"assets/"+name);
@@ -36,12 +37,10 @@ const dialog=original.match(/<dialog id="rv-dialog"[\s\S]*?<\/dialog>/)[0];
 const desk=(await read(join(root,"site/review.html"))).replace("<!--panel-->",()=>panel).replace("<!--dialog-->",()=>dialog);
 assert(!desk.includes("__ARCHOS_SESSION__"));
 await writeFile(join(target,"review.html"),desk);
-const html=await read(join(target,"index.html"));
-const description=html.match(/<meta name="description" content="([^"]+)"/)[1];
-const url=html.match(/<link rel="canonical" href="([^"]+)"/)[1];
-const title=html.match(/<title>([^<]+)<\/title>/)[1];
-await writeFile(join(target,"llms.txt"),"# "+title+"\n\n> "+description+"\n\n## ArchOS\n\n- [설계변경 검토]("+url+"review.html)\n- [설계변경 설명서]("+url+"ArchOS_Glessner.pdf)\n- [GitHub](https://github.com/wndi1130-dot/archos)\n");
-await writeFile(join(target,"robots.txt"),"User-agent: *\nAllow: /\n");
+for(const [path,body] of discoveryFiles(await read(join(root,"site/index.html")))){
+  await mkdir(join(target,path,".."),{recursive:true});
+  await writeFile(join(target,path),body);
+}
 await writeFile(join(target,".nojekyll"),"");
 await copy(join(root,"site/HWPX-NOTICE.txt"),"HWPX-NOTICE.txt");
 await copy(join(root,"LICENSE-APACHE"),"LICENSE-APACHE");

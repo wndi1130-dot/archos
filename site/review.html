@@ -3,7 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; form-action 'none'">
-<title>설계변경 검토 — ArchOS</title>
+<title>엑셀 내역서 비교와 설계변경 검토 작업대 | ArchOS</title>
+<meta name="description" content="엑셀 내역서 두 개의 증감액을 비교하고 PDF 도면에 근거를 표시해 A4 설명서를 만드는 무료 웹 작업대입니다.">
+<link rel="canonical" href="https://wndi1130-dot.github.io/archos/review.html">
+<link rel="describedby" type="text/markdown" href="./llms.txt">
+<link rel="help" href="./guide/">
 <link rel="icon" href="./icon.svg">
 <link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/review.css">
 <link rel="stylesheet" href="assets/report.css"><link rel="stylesheet" href="desk.css">
@@ -12,7 +16,7 @@
 <header id="web-nav"><a href="./" aria-label="ArchOS 홈페이지"><img src="icon.svg" width="31" height="31" alt="">ArchOS</a>
 <span id="topbar-project-badge">웹 작업대</span><span class="space"></span><button id="tools-open">검토 도구</button>
 <a class="feedback" href="https://github.com/wndi1130-dot/archos/issues/new?template=usage.yml" target="_blank" rel="noreferrer">의견 보내기 ↗</a></header>
-<noscript>검토 도구를 사용하려면 자바스크립트를 켜 주세요. <a href="ArchOS_Glessner.pdf">A4 설명서 예제</a></noscript>
+<noscript>작업대에는 자바스크립트와 WebAssembly가 필요합니다. <a href="./guide/">건축 설계변경 실무 가이드</a> · <a href="./en/" lang="en">English guide</a> · <a href="ArchOS_Glessner.pdf">A4 설명서 예제</a></noscript>
 <main>
 <!--panel-->
 <details id="rv-legacy" hidden><summary>원본 검산 · 변경내역 엑셀</summary>

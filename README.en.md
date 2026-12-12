@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://x.com/rnlwpql1234/status/2131689656492405018">▶ 60-second demo</a></strong> · <a href="#quick-start">Quick start</a> · <a href="docs/demo/ArchOS_Glessner.pdf">Sample PDF</a> · <a href="README.md">한국어</a>
+  <strong><a href="https://wndi1130-dot.github.io/archos/en/">English guide</a></strong> · <a href="https://x.com/rnlwpql1234/status/2131689656492405018">60-second demo</a> · <a href="#quick-start">Quick start</a> · <a href="docs/demo/ArchOS_Glessner.pdf">Sample PDF</a> · <a href="README.md">한국어</a>
 </p>
 
 [![The built-in meeting room example, with cost changes on the left and a marked floor plan on the right](docs/showcase/review.jpg)](docs/showcase/review.jpg)
@@ -48,6 +48,10 @@ The [one-page brief](docs/demo/ArchOS_Glessner.pdf) groups the wall and paint un
 [Original XLSX](docs/demo/before.xlsx) · [Revised XLSX](docs/demo/after.xlsx) · [Floor plan](docs/demo/A-101_Glessner.pdf) · [Walkthrough and credits in Korean](docs/demo/README.md)
 
 ## What else can I check?
+
+Browse the guides for [Excel BOQ comparison](https://wndi1130-dot.github.io/archos/en/boq-comparison/), [estimate checks](https://wndi1130-dot.github.io/archos/en/cost-audit/), [PDF drawing overlays](https://wndi1130-dot.github.io/archos/en/pdf-overlay/), [IFC quantities](https://wndi1130-dot.github.io/archos/en/ifc-quantities/), [client briefs](https://wndi1130-dot.github.io/archos/en/change-report/) and [revision history](https://wndi1130-dot.github.io/archos/en/revision-history/).
+
+[Documentation index](https://wndi1130-dot.github.io/archos/llms.txt) · [Full text](https://wndi1130-dot.github.io/archos/llms-full.txt) · [Schema.org JSON-LD](https://wndi1130-dot.github.io/archos/archos.json)
 
 - Recalculate totals with decimal arithmetic and trace discrepancies across cost sheets.
 - Compare revisions and export an Excel change schedule.

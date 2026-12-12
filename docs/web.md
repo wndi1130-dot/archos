@@ -44,8 +44,15 @@ wasm-bindgen --target web --out-dir dist/wasm --out-name archos_boq target/wasm3
 node scripts/build-site.mjs
 node --test scripts/*.test.mjs
 node scripts/check-wasm-site.mjs
+node scripts/check-site-links.mjs
 ```
 
 빌드 출력은 `dist/pages`입니다. CARGO_TARGET_DIR를 바꿨다면 위 wasm-bindgen 입력 경로도 맞추세요. ES 모듈과 WebAssembly를 지원하는 정적 서버로 여세요. GitHub Actions의 [배포 절차](../.github/workflows/pages.yml)는 소스부터 계산 모듈을 빌드합니다.
 
 HWPX의 스타일과 구역 기본 정의는 [python-hwpx](https://github.com/airmang/python-hwpx) 2.24.0의 빈 Skeleton.hwpx에서 가져왔습니다. 개인 메타데이터와 기본 미리보기 이미지를 제외하고 문단을 새로 생성합니다. [저작권 고지](../site/HWPX-NOTICE.txt) 및 [Apache 2.0](../LICENSE-APACHE)을 따릅니다.
+
+## 검색과 문서 제공
+
+[한국어](https://wndi1130-dot.github.io/archos/guide/)와 [영어](https://wndi1130-dot.github.io/archos/en/) 가이드는 자바스크립트를 실행하지 않아도 읽을 수 있는 HTML입니다. 작업별 내용은 [topics.mjs](../site/topics.mjs)에서 관리합니다. 빌드할 때 [문서 생성기](../scripts/discovery.mjs)가 언어별 페이지, 제품 정보, [문서 목록](https://wndi1130-dot.github.io/archos/llms.txt), [통합 원문](https://wndi1130-dot.github.io/archos/llms-full.txt)과 [사이트맵](https://wndi1130-dot.github.io/archos/sitemap.xml)을 함께 만듭니다.
+
+사이트맵에는 대표 주소만 넣습니다. 샘플 실행 주소의 쿼리 문자열은 링크에만 씁니다. 프로젝트의 `/archos/robots.txt`는 사이트 주소 안내용이며 호스트 루트의 크롤링 정책을 설정하지 않습니다. 배포 전 검사는 문서 연결과 내용 일치를 확인합니다. 검색 서비스의 색인과 노출은 별도로 확인해야 합니다.

@@ -6,7 +6,7 @@
 
 <p align="center">
   당초·변경 내역서를 비교하고, 금액이 달라진 이유를 도면 위에 표시하세요.<br>
-  <strong>ArchOS</strong>는 내 PC에서 쓰는 건축 설계변경 검토 도구입니다.
+  <strong>ArchOS</strong>는 엑셀 공사내역서 비교, 공사비 검산, PDF 도면 검토를 지원하는 무료 건축 설계변경 도구입니다.
 </p>
 
 <p align="center">
@@ -55,6 +55,16 @@ cargo run --release -p arch_web -- --port 8770
 **[도면 예제 따라 하기](docs/demo/README.md)** · [당초 엑셀](docs/demo/before.xlsx) · [변경 엑셀](docs/demo/after.xlsx) · [1층 평면도](docs/demo/A-101_Glessner.pdf) · [완성된 한 장](docs/demo/ArchOS_Glessner.pdf) · [영상 내려받기](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
 
 [3층 회의실 웹 샘플 사용법](https://blog.naver.com/anso0928/224513780926)에서 실제 화면을 보며 한 단계씩 따라 할 수 있습니다.
+
+## 작업별 사용 가이드
+
+| 확인하고 싶은 내용 | 관련 안내 |
+| --- | --- |
+| 당초·변경 내역서에서 수량과 단가가 어떻게 달라졌나요? | [공사비 증감 대비표](https://wndi1130-dot.github.io/archos/guide/boq-comparison/) · [견적서 검산](https://wndi1130-dot.github.io/archos/guide/cost-audit/) |
+| 도면과 모델에서 변경 근거를 어떻게 찾나요? | [신구 PDF 도면 비교](https://wndi1130-dot.github.io/archos/guide/pdf-overlay/) · [IFC 물량 확인](https://wndi1130-dot.github.io/archos/guide/ifc-quantities/) |
+| 발주처와 담당자에게 각각 어떤 자료를 보내나요? | [A4 설명서와 한글 HWPX](https://wndi1130-dot.github.io/archos/guide/change-report/) · [판 관리와 CSV 인계](https://wndi1130-dot.github.io/archos/guide/revision-history/) |
+
+[전체 가이드](https://wndi1130-dot.github.io/archos/guide/) · [English guide](https://wndi1130-dot.github.io/archos/en/) · [AI용 문서 목록](https://wndi1130-dot.github.io/archos/llms.txt) · [한·영 통합 텍스트](https://wndi1130-dot.github.io/archos/llms-full.txt)
 
 ## 실무에서 쓰는 도구
 
