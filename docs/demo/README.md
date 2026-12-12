@@ -4,6 +4,18 @@
 
 시카고 글레스너 하우스의 공개 실측도와 **가상의 설계변경 내역**을 조합한 예시입니다. 실측도는 위치를 표시하는 자료입니다. 영상의 공사 내용, 규격, 수량, 금액은 실제 건물의 이력이나 견적과 무관합니다.
 
+## 영상에서 볼 장면
+
+| 구간 | 확인할 내용 |
+|---|---|
+| 0~6초 | 네 품목의 증액을 더하면 왜 312만 원이 되는지 |
+| 6~21초 | 두 엑셀 파일을 비교하고 1층 평면도에 검토 영역을 표시하는 과정 |
+| 21~32초 | 길이 4m, 높이 3m인 칸막이 한 면이 12㎡이고 양면 도장은 24㎡인 이유 |
+| 32~47초 | 칸막이와 도장을 한 사유로 묶어 102만 원을 확인하고, 210만 원을 검토 중으로 남기는 과정 |
+| 47~60초 | 선택한 도면과 설명을 담은 발주처용 A4 한 장 |
+
+회전하는 벽은 면적을 설명하기 위해 영상에 추가한 도식입니다. 실제 검토 화면에서는 설계자가 도면 범위와 사유를 확인합니다.
+
 ## 따라 하기
 
 1. 저장소 루트에서 `cargo run --release -p arch_web -- --port 8770`을 실행하고 [로컬 작업대](http://127.0.0.1:8770/)를 엽니다.
@@ -25,3 +37,7 @@
 미국 의회도서관 [John J. Glessner House, HABS IL-1015](https://www.loc.gov/item/il0118/)의 [두 번째 실측도 원본](https://tile.loc.gov/storage-services/service/pnp/habshaer/il/il0100/il0118/sheet/00002a.tif)을 사용했습니다. 작도자는 Robert C. Giebner입니다. [동일 도면의 권리 표기](https://commons.wikimedia.org/wiki/File:GlessnerFloorPlan.gif)도 참고할 수 있습니다.
 
 시연용 PDF는 1층 부분을 발췌해 출처와 관리 번호 A-101을 달았습니다. 원도면의 축척은 유지되지 않습니다. 영상은 실제 로컬 검토 화면을 단계별로 캡처해 확대·편집했으며, 강조 표시와 설명 자막, 자체 제작한 배경음을 덧붙였습니다.
+
+새 배경음은 128 BPM으로 작곡하고 [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt)와 [FluidSynth](https://www.fluidsynth.org/)로 연주했습니다. 첫 네 박자의 카운트는 로컬 합성 음성입니다.
+
+[ArchOS 로고 안내](brand/brand-board.png) · [어두운 배경용 SVG](brand/ArchOS-mark.svg) · [밝은 배경용 SVG](brand/ArchOS-on-light.svg) · [워드마크 PNG](brand/ArchOS-lockup.png)
