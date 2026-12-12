@@ -35,6 +35,8 @@ test("한글 요약은 실제 발주처 투영만 사용하고 스타일과 구�
   assert.equal(m.get("mimetype"),"application/hwp+zip");
   assert.match(m.get("Contents/content.hpf"),/Contents\/header.xml/);
   assert.match(m.get("Contents/header.xml"),/hh:charPr/);
+  assert.match(m.get("Contents/header.xml"),/charProperties itemCnt="16"/);
+  assert.match(m.get("Contents/header.xml"),/charPr id="8" height="2400"/);
   const xml=m.get("Contents/section0.xml");
   assert.match(xml,/hp:secPr/);assert.match(xml,/도장 &amp; 벽체 &lt;조정&gt;함/);
   assert.match(xml,/220,000원/);assert.match(xml,/-440,000원/);
