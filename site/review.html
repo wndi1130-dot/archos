@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; form-action 'none'">
+<title>설계변경 검토 — ArchOS</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/review.css">
+<link rel="stylesheet" href="assets/report.css"><link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<header id="web-nav"><a href="./" aria-label="ArchOS 홈페이지"><img src="icon.svg" width="31" height="31" alt="">ArchOS</a>
+<span id="topbar-project-badge">웹 작업대</span><span class="space"></span><button id="tools-open">검토 도구</button>
+<a class="feedback" href="https://github.com/wndi1130-dot/archos/issues" target="_blank" rel="noreferrer">의견 보내기 ↗</a></header>
+<noscript>검토 도구를 사용하려면 자바스크립트를 켜 주세요. <a href="ArchOS_Glessner.pdf">A4 설명서 예제</a></noscript>
+<main>
+<!--panel-->
+<details id="rv-legacy" hidden><summary>원본 검산 · 변경내역 엑셀</summary>
+<div id="health"></div><button id="download-xlsx">변경내역 엑셀 저장</button></details>
+</section>
+</main>
+<!--dialog-->
+<dialog id="extras" aria-labelledby="tools-title">
+<header><h2 id="tools-title">검토 도구</h2><button id="hide-tools">닫기 ✕</button></header>
+<p class="subtle">모든 자료는 현재 브라우저에서 처리합니다. 샘플을 열거나 엑셀을 비교하면 더 많은 도구를 쓸 수 있습니다.</p>
+<div id="review-extras">
+<details open><summary>발주처용 문서와 사무소 양식</summary>
+<label>사무소 이름 <input id="office" maxlength="30" placeholder="비우면 ArchOS"></label>
+<label>설명서 색상 <select id="tone"><option value="navy">남색</option><option value="pine">짙은 녹색</option><option value="plum">자주색</option></select></label>
+<p>인쇄 양식은 현재 창에만 적용됩니다. 확인한 설명과 금액은 한글 편집용 요약으로도 받을 수 있습니다.</p>
+<button id="print-sheet">A4 미리보기</button><button id="hwpx">한글 요약 저장 · HWPX</button>
+</details>
+<details><summary>변경 이력 · 회의 기록 · 담당자 인계</summary>
+<p>현재 판의 회의 기록과 검토 상태를 공종별로 인계합니다. 내려받는 내부용 파일에는 이름과 회의 내용이 포함될 수 있습니다.</p>
+<button id="meeting">선택 항목에 회의 기록</button><button id="handoff">인계표 CSV 저장</button>
+<label>저장된 판 검색 <input id="lookup" type="search" placeholder="프로젝트명, 품목, 회의 내용"></label>
+<div id="ledger"></div>
+</details>
+<details><summary>PDF 두 판 비교 · 실험 기능</summary>
+<p>같은 축척과 위치의 두 도면을 겹쳐 봅니다. 선택한 쪽의 추가 선은 빨강, 삭제 선은 파랑입니다. 위치가 달라진 경우 직접 대조하세요.</p>
+<label>당초 PDF <input id="old-plan" type="file" accept=".pdf"></label>
+<label>변경 PDF <input id="new-plan" type="file" accept=".pdf"></label>
+<label>비교할 쪽 <input id="plan-page" type="number" min="1" max="1500" value="1"></label>
+<button id="overlay">겹쳐 보기</button><p id="overlay-message" role="status"></p><canvas id="compared" hidden></canvas>
+</details>
+</div>
+<details><summary>IFC 물량 확인 · 실험 기능</summary>
+<p>IFC STEP 파일의 길이·면적·부피·개수 수량을 원문 단위로 표시합니다. 객체의 형상을 다시 계산하거나 견적에 자동 반영하지 않습니다.</p>
+<label>IFC 파일 <input id="ifc" type="file" accept=".ifc"></label><p id="ifc-output"></p>
+</details>
+<details><summary>이 브라우저의 저장 기록 관리</summary>
+<p>GitHub Pages 특성상 이 계정의 다른 사이트와 브라우저 저장 영역이 공유될 수 있습니다. 민감한 도면은 PC 버전을 사용하세요. 자동 저장은 기본으로 꺼져 있습니다.</p>
+<label><input type="checkbox" id="auto-save"> 이번 창에서 변경 후 자동으로 판 저장</label>
+<p id="save-state" role="status"></p>
+<button id="erase">저장한 검토 기록과 도면 모두 지우기</button>
+</details>
+<p role="status" id="tools-status"></p>
+</dialog>
+<div id="message" role="status" hidden></div><div id="loading" role="status" hidden>브라우저에서 내역서를 비교하고 있어요… <button id="cancel">취소</button></div>
+<script src="assets/review-core.js"></script><script src="assets/report.js"></script>
+<script src="assets/drawing.js"></script><script src="assets/review.js"></script>
+<script type="module" src="desk.mjs"></script>
+</body></html>

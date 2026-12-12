@@ -67,10 +67,25 @@
     return {id: crypto.randomUUID(), items:[i], title:row.name, page:1, box:null, note:"", memo:"",
       confirmed:false, depends:[], featured:false, recheck:""};
   }
+  function markUnsaved(rev){delete rev.saved;}
+  async function tryDrawing(view,file,prepared,next,previousFile,previous,current){
+    try{
+      view.release();view.select(next);
+      await view.attach(file,prepared);
+      if(!current())return false;
+      if(!view.ok)throw Error("선택한 도면 쪽을 렌더링하지 못했습니다.");
+      return true;
+    }catch(error){
+      if(!current())return false;
+      view.release();view.select(previous);
+      if(previousFile)await view.attach(previousFile);
+      throw error;
+    }
+  }
   function unsavedCopy(rev) {
     const copy=structuredClone(rev);
     copy.id=crypto.randomUUID();
-    delete copy.saved;
+    markUnsaved(copy);
     return copy;
   }
   function nextEdition(diff, prev, sample, requested=false) {
@@ -144,5 +159,5 @@
     }).join("\n");
     return facts.length<=300?facts:rows.length+"개 품목 변경 · "+fmt(money(rows.map(r=>r.delta_amount)));
   }
-  globalThis.ArchReview = { money, fmt, amount, totals, visibleRows, validAmounts, nextEdition, fresh, invalidate, checkGroups, suggest, unsavedCopy, changeKind, factDraft };
+  globalThis.ArchReview = { money, fmt, amount, totals, visibleRows, validAmounts, nextEdition, fresh, invalidate, checkGroups, suggest, unsavedCopy, changeKind, factDraft, tryDrawing, markUnsaved };
 })();

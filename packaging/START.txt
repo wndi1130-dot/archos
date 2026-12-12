@@ -1,4 +1,4 @@
-ArchOS Windows x64 · 0.1.0-preview.1
+ArchOS Windows x64 · 0.1.0-preview.2
 공개 시험판 / 서명 없음 / MIT 또는 Apache-2.0
 
 압축을 푼 뒤 ArchOS.exe를 실행하세요. 브라우저가 열리지 않으면

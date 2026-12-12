@@ -1,0 +1,57 @@
+name: ArchOS Pages
+on:
+  push:
+    branches: [main]
+    paths: ['site/**','scripts/build-site.mjs','scripts/*.test.mjs','crates/**','docs/demo/**','docs/showcase/**','Cargo.*','.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: archos-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Compile browser engine
+        run: |
+          set -euo pipefail
+          cargo build --locked --target wasm32-unknown-unknown --release --features wasm -p arch_wasm_boq
+          name=wasm-bindgen-0.2.130-x86_64-unknown-linux-musl
+          curl -fsSL --max-time 120 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$name.tar.gz" -o "$RUNNER_TEMP/bindgen.tar.gz"
+          echo "9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  $RUNNER_TEMP/bindgen.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bindgen.tar.gz" -C "$RUNNER_TEMP" "$name/wasm-bindgen"
+          "$RUNNER_TEMP/$name/wasm-bindgen" --target web --out-dir dist/wasm --out-name archos_boq target/wasm32-unknown-unknown/release/arch_wasm_boq.wasm
+      - name: Build and test the public bundle
+        run: |
+          node scripts/build-site.mjs
+          node --test scripts/*.test.mjs
+      - name: Check non-JS visibility
+        uses: wndi1130-dot/boteye/action@65099d473c53c915a723d208782406f37441c8ee
+        with:
+          target: ./dist/pages
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - id: publication
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141 129">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#294b42"/><stop offset="1" stop-color="#162520"/></linearGradient></defs>
+<rect x="13" y="22" width="118" height="97" rx="10" fill="#15231e" stroke="#406859"/>
+<rect x="7" y="9" width="118" height="99" rx="10" fill="url(#s)" stroke="#51806b"/>
+<g fill="#91e6b5" font-family="Arial" font-size="13" font-weight="bold"><text x="19" y="31">XLSX</text><rect x="18" y="65" width="96" height="14" opacity=".3"/></g>
+<path stroke="#6f9888" fill="none" d="M18 39H114V94H18ZM18 51H114M18 65H114M18 79H114M54 39V94M84 39V94"/>
+<path stroke="#abfcce" fill="none" stroke-width="2" d="M83 65H114V79H83Z"/><circle cx="114" cy="79" r="2.5" fill="#abfcce"/></svg>

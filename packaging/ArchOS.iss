@@ -1,7 +1,7 @@
 [Setup]
 AppId=ArchOS-Preview
 AppName=ArchOS Preview
-AppVersion=0.1.0-preview.1
+AppVersion=0.1.0-preview.2
 AppPublisher=ArchOS
 AppPublisherURL=https://github.com/wndi1130-dot/archos
 DefaultDirName={localappdata}\Programs\ArchOS-Preview

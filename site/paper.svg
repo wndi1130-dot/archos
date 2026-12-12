@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 117 149">
+<defs><linearGradient id="p" x2="1" y2="1"><stop stop-color="#44362b"/><stop offset="1" stop-color="#1c1819"/></linearGradient></defs>
+<path d="M14 5H81L107 31V133Q107 142 98 142H14Q5 142 5 133V14Q5 5 14 5Z" fill="url(#p)" stroke="#896f53"/>
+<path d="M81 5V25Q81 31 87 31H107" fill="#634c39" stroke="#ad916e"/>
+<text x="18" y="31" fill="#ffd399" font-size="15" font-weight="bold" font-family="Arial">PDF</text>
+<path d="M18 45H93M18 98H93M18 106H93M18 114H70M18 128H45" stroke="#a09896" stroke-width="2"/>
+<path d="M19 56H59V86H19Z" fill="#a7835e"/><path d="M67 60H92M67 67H83M67 75H92M67 82H84" stroke="#ffdda3" stroke-width="3"/></svg>

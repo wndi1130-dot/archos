@@ -134,6 +134,11 @@
       '<button id="br-scale" type="button">원래 크기</button><button id="rv-print" class="btn btn-primary" disabled>인쇄 · PDF 저장</button></div>'+
       '<div class="br-view"><div class="br-frame">'+page(model,images)+'</div></div>';
     const sheet=body.querySelector("#rv-sheet"), hint=body.querySelector("#rv-print-hint");
+    const office=document.getElementById("office")?.value.trim();
+    if(office)sheet.querySelector(".br-mast b").textContent=office;
+    const colors={navy:"#00306b",pine:"#145344",plum:"#552e58"};
+    const tone=document.getElementById("tone")?.value;
+    if(Object.hasOwn(colors,tone))sheet.style.setProperty("--navy",colors[tone]);
     const print=body.querySelector("#rv-print"), scale=body.querySelector("#br-scale");
     const view=body.querySelector(".br-view"), frame=body.querySelector(".br-frame");
     const assets=[...sheet.querySelectorAll("img")].map(img=>img.decode());

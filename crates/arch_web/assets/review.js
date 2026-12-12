@@ -144,8 +144,9 @@
   }
   async function upload(file,example=false){
     if(!rev||!file)return;
-    const target=rev, stamp=++token;
+    const target=rev;
     if(file.size>128*1024*1024||!file.size){notify("비어 있지 않은 128 MB 이하 PDF를 선택하세요.");return;}
+    const stamp=++token;
     lockDrawing(true);
     try{
       const bytes=await ArchDrawing.deadline(file.arrayBuffer(),20000);
@@ -157,17 +158,22 @@
       if(target!==rev||stamp!==token){await ArchDrawing.destroy(prepared);return;}
       if(prepared.numPages>1500){await ArchDrawing.destroy(prepared);throw Error("1,500쪽 이하로 나누어 주세요.");}
       if($("dialog").open)$("dialog").close();
-      if(rev.pdfId && rev.pdfId!==key){
-        snapshot();
-        rev=ArchReview.unsavedCopy(rev);rev.number++;rev.meetings=[];
-        for(const g of rev.groups){g.confirmed=false;g.recheck="도면 교체";g.box=null;g.page=1;}
+      const replacing=Boolean(rev.pdfId && rev.pdfId!==key);
+      const candidate=ArchReview.unsavedCopy(rev);
+      if(replacing){
+        candidate.number++;candidate.meetings=[];
+        for(const g of candidate.groups){g.confirmed=false;g.recheck="도면 교체";g.box=null;g.page=1;}
       }
-      rev.pdfId=key;rev.pdfName=example?"A-103 · 예시":file.name;pdf=file;
-      if(example)for(const g of rev.groups) {
+      candidate.pdfId=key;candidate.pdfName=example?"A-103 · 예시":file.name;
+      if(example)for(const g of candidate.groups) {
         const name=lines(g)[0].name;
         g.box=name.includes("방화문")?[.323,.343,.14,.225]:name.includes("천장")?[.318,.192,.369,.268]:[.338,.14,.324,.39];
       }
-      drawing.release();choose(group());changed();await drawing.attach(file,prepared);
+      const next=candidate.groups.find(g=>g.id===selected);
+      const current=()=>stamp===token&&target===rev;
+      if(!await ArchReview.tryDrawing(drawing,file,prepared,next,pdf,group(),current)||!current())return;
+      if(replacing)snapshot();
+      rev=candidate;pdf=file;changed();
     }catch(e){if(stamp===token)notify("PDF를 열 수 없습니다. 기존 근거는 유지됩니다. "+e.message);}
     finally{if(stamp===token)lockDrawing(false);}
   }
@@ -251,7 +257,8 @@
       if(state&&(!author||!note)){(!author?$("who"):$("minute")).focus();return;}
       rev.basis=$("basis").value;rev.excluded=$("excluded").value.trim();
       if(state)rev.meetings.push({state,author,note,time:new Date().toLocaleString("ko-KR"),title:group().title,
-        basis:rev.basis,total:value(group()),id:group().id,pdf:rev.pdfId,page:group().page,box:group().box});
+        basis:rev.basis,total:value(group()),id:group().id,pdf:rev.pdfId,page:group().page,box:group().box,
+        items:[...group().items]});
       close();changed();
     });
   }
@@ -280,7 +287,8 @@
         if(!dirty){rev.id=copy.id;rev.saved=copy.saved;}
         updateSummary();notify("이 브라우저에 저장했습니다. ‘이전 판’에서 다시 열 수 있습니다.");
       }
-    }catch(e){notify("저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.");}
+      return true;
+    }catch(e){notify("저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.");return false;}
     finally{saving=null;if(rev)updateSummary();}
   }
   async function history(){
@@ -447,10 +455,14 @@
   window.reviewDesk={init,open,reset};
   if(web)Object.assign(window.reviewDesk,{
     current:()=>rev,
-    selected:group,
-    activeFile:()=>pdf,
     busy:()=>saving!==null||$("pick").disabled,
-    save, dbName,
-    clearHistory:()=>transaction(["revisions","drawings"],true,(rs,ds)=>{rs.clear();ds.clear();})
+    save,
+    clearHistory:async()=>{
+      if(saving)throw Error("저장이 끝나면 다시 시도하세요.");
+      await transaction(["revisions","drawings"],true,(rs,ds)=>{rs.clear();ds.clear();});
+      memory=[];pending=null;
+      if(rev){ArchReview.markUnsaved(rev);dirty=true;updateSummary();}
+    },
+    savedReviews:()=>transaction(["revisions"],false,rs=>rs.getAll())
   });
 })();
