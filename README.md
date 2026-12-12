@@ -1,70 +1,122 @@
-# ArchOS — 건축 실무를 위한 로컬 오픈소스 작업대
+<p align="center">
+  <img src="docs/showcase/archos.svg" width="100%" alt="ArchOS — 엑셀 내역서와 PDF 도면에서 발주처용 A4 한 장까지">
+</p>
 
-**ArchOS는 건축사사무소에서 쓰는 두 엑셀 내역서를 비교하고, 달라진 금액과 PDF 도면 근거를 A4 한 장으로 정리하는 로컬 Rust 앱입니다.**
+<h1 align="center">설계변경, 도면과 금액을 한 장에</h1>
 
-[1분 시연 영상](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4) · [발주처용 설명서 PDF](docs/demo/ArchOS_Glessner.pdf) · [시연 파일과 따라 하기](docs/demo/README.md)
+<p align="center">
+  당초·변경 내역서를 비교하고, 금액이 달라진 이유를 도면 위에 표시하세요.<br>
+  <strong>ArchOS</strong>는 내 PC에서 쓰는 건축 설계변경 검토 도구입니다.
+</p>
 
-[![공개 실측도로 따라가는 설계변경 검토](docs/demo/cover.jpg)](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
+<p align="center">
+  <a href="https://github.com/wndi1130-dot/archos/actions/workflows/ci.yml"><img src="https://github.com/wndi1130-dot/archos/actions/workflows/ci.yml/badge.svg?branch=main" alt="자동 검사 결과"></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-1.89%2B-bdaeff?style=flat" alt="Rust 1.89 이상"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-ffd494?style=flat" alt="MIT 또는 Apache 2.0"></a>
+</p>
 
-공개 실측도에 가상 공사 내역을 연결한 예시입니다. 총증액 312만 원 중 칸막이와 도장 102만 원을 확인하고, 검토 중인 210만 원은 따로 표시했습니다.
+<p align="center">
+  <strong><a href="https://x.com/rnlwpql1234/status/2131689656492405018">▶ 1분 시연</a></strong> · <a href="#start">샘플 실행</a> · <a href="docs/demo/ArchOS_Glessner.pdf">결과 PDF</a> · <a href="README.en.md">English</a>
+</p>
 
-> 초기 개발 중인 실험 프로젝트입니다. 정식 도면 반영이나 인허가 판단을 대신하지 않습니다.
+[![ArchOS의 3층 회의실 샘플. 왼쪽에서 증감 항목을 선택하면 오른쪽 평면도에서 해당 위치를 확인할 수 있습니다.](docs/showcase/review.jpg)](docs/showcase/review.jpg)
 
-**English:** ArchOS is a local-first Rust workbench for architecture offices. It checks bills of quantities (BOQ) with exact decimal arithmetic, rolls up multi-sheet cost workbooks, and shows what changed between plan revisions, all on your own machine. Early-stage and experimental.
+<a id="start"></a>
 
-## 무엇을 하나요
+## 내 PC에서 샘플 열기
 
-| 기능 | 설명 |
-|---|---|
-| 내역서 검산 | 엑셀 내역서의 합계를 부동소수점 없이 정확한 10진수로 다시 계산해 어긋난 칸을 찾습니다 |
-| 갑지↔을지 롤업 | 여러 시트로 된 내역서를 공종별로 맞대 보고 공사원가계산서까지 이어 계산합니다 |
-| 판 비교 | 두 판의 내역서를 비교해 바뀐 항목을 변경 내역서 엑셀로 내보냅니다 |
-| 설계변경 검토 | PDF에서 선택한 영역과 공종을 변경 사유별로 묶고, 핵심 1~3건과 나머지 금액을 한 장에 표시합니다 |
-| 도면 읽기 | CAD에서 내보낸 SVG 평면도를 안전하게 정리하고 실 면적을 계산합니다 |
-| 브라우저 실행 | 핵심 계산을 WebAssembly로도 빌드해, 브라우저에서 돌려도 네이티브와 같은 결과를 내도록 맞춥니다 |
+[Git](https://git-scm.com/downloads)과 [Rust](https://rustup.rs/) 1.89 이상이 있으면 아래 세 줄로 시작할 수 있습니다.
 
-## 개인정보와 보안
-
-- 웹 화면은 `127.0.0.1`에서만 열립니다. 외부 CDN이나 글꼴을 불러오지 않습니다.
-- 검토 기록과 도면은 현재 브라우저에 저장합니다. AI 없이도 작성할 수 있습니다. 설계변경 검토의 AI 제안은 기본으로 로컬 Ollama를 사용하며, 외부 모델은 가린 질문을 확인한 뒤 한 번씩 전송합니다.
-- 모든 크레이트에서 `unsafe` 코드를 금지합니다(`unsafe_code = "forbid"`).
-
-## 실행
-
-Rust 1.89 이상(edition 2024)이 필요합니다.
-
-```
+```sh
+git clone https://github.com/wndi1130-dot/archos.git
+cd archos
 cargo run --release -p arch_web -- --port 8770
 ```
 
-그다음 브라우저에서 `http://127.0.0.1:8770/`을 엽니다.
+[로컬 작업대 열기](http://127.0.0.1:8770/) → **설계변경 검토** → **샘플로 검토해 보기**를 누르세요. 위 화면의 **3층 회의실** 예제가 열립니다. 별도 파일이나 AI 계정은 필요 없습니다.
 
-시험:
+## 공사비가 312만 원 늘었다면, 어디까지 확인됐을까요?
 
-```
+영상에서는 시카고 글레스너 하우스의 공개 실측도에 가상의 공사 내역을 연결했습니다. 직접공사비가 2,582만 원에서 2,894만 원으로 늘어난 사례입니다.
+
+[![글레스너 하우스 설계변경 검토 60초 시연 영상 열기](docs/demo/cover.jpg)](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
+
+| 변경 사유 | 증감액 | 도면과 대조한 결과 |
+| :--- | ---: | :--- |
+| 1층 공간 분할 | +102만 원 | **확인** · 길이 4m, 높이 3m인 칸막이 12㎡와 양면 도장 24㎡ |
+| 갑종 방화문 | +30만 원 | **확인 중** · 수량은 6개로 같고 단가가 달라짐 |
+| 흡음 천장재 설치 | +180만 원 | **확인 중** · 설명서의 ‘그 외 변경’에 포함 |
+| **전체** | **+312만 원** | **확인 102만 원 · 확인 중 210만 원** |
+
+발주처에 건넬 **협의용 설명서**에는 확인한 변경 사유와 도면을 싣고, 확인 중인 금액은 따로 표시합니다. 같은 변경에서 나온 칸막이와 도장 비용은 한 건으로 묶어 보여 줍니다.
+
+**[단계별로 따라 하기](docs/demo/README.md)** · [당초 엑셀](docs/demo/before.xlsx) · [변경 엑셀](docs/demo/after.xlsx) · [1층 평면도](docs/demo/A-101_Glessner.pdf) · [완성된 한 장](docs/demo/ArchOS_Glessner.pdf) · [영상 내려받기](https://raw.githubusercontent.com/wndi1130-dot/archos/main/docs/demo/ArchOS-60s.mp4)
+
+## 실무에서 쓰는 도구
+
+| 작업 | ArchOS에서 할 수 있는 일 |
+| --- | --- |
+| 내역서 검산 | 고정밀 10진수로 합계를 다시 계산해 원본과 다른 칸을 찾습니다. |
+| 갑지와 을지 대조 | 여러 시트의 공종별 합계가 공사원가계산서까지 맞게 이어지는지 확인합니다. |
+| 변경 내역서 작성 | 두 판의 차이를 찾아 엑셀로 내보냅니다. |
+| 도면 근거 정리 | PDF에서 영역을 지정하고 공종을 사유별로 묶습니다. 핵심 1~3건을 고르면 나머지 건수와 금액도 한 장에 남습니다. |
+| 평면도 읽기 | CAD에서 출력한 SVG를 정리하고 실 면적을 계산합니다. |
+
+### 도면과 단가는 어디에 저장되나요?
+
+로컬 서버는 `127.0.0.1`에서만 열립니다. 도면과 검토 기록은 현재 브라우저에 저장되며, 앱은 외부 CDN이나 웹 글꼴을 불러오지 않습니다.
+
+변경 사유를 직접 쓰거나 로컬 Ollama에서 초안을 받을 수 있습니다. 외부 모델을 선택하면 민감한 정보를 가린 질문을 미리 보고 건별로 전송을 허용합니다.
+
+> **개발 초기 단계입니다.** 발주처에 전달하기 전에 설계자가 원본 내역, 도면 범위와 설명 문구를 확인하세요. 정식 도면 반영 및 인허가 판단은 별도로 진행해야 합니다.
+
+## 개발과 기여
+
+[오류 제보와 기능 제안](https://github.com/wndi1130-dot/archos/issues)에는 재현 순서, 예상 결과, 실제 결과를 적어 주세요. 실제 현장 도면이나 계약 단가 대신 위 예제나 가상 자료를 사용해 주세요.
+
+<details>
+<summary><strong>검사 명령과 WebAssembly 빌드</strong></summary>
+
+[자동 검사](.github/workflows/ci.yml)는 Windows에서 아래 Rust 명령을 순서대로 실행합니다. 일부 통합 시험이 실행 파일을 사용하므로 먼저 빌드합니다.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --workspace --bins
 cargo test --workspace
 ```
 
-WebAssembly 빌드와 네이티브·WASM 결과 대조(Windows PowerShell):
+검토 화면과 설명서의 동작은 Node.js로 별도 확인할 수 있습니다.
 
+```sh
+node --test scripts/review.test.mjs scripts/report.test.mjs
 ```
+
+브라우저용 계산 모듈을 만들고 네이티브 결과와 비교하려면 Node.js와 `Cargo.lock`에 맞는 `wasm-bindgen-cli`를 설치한 뒤 PowerShell에서 실행하세요. 기본 빌드 경로를 바꾸려면 먼저 `CARGO_TARGET_DIR`를 지정하세요.
+
+```powershell
+rustup target add wasm32-unknown-unknown
 .\scripts\build_wasm.ps1
 ```
 
-## 폴더
+</details>
 
-- `crates/arch_web` — 로컬 웹 서버와 화면
-- `crates/arch_boq` — 내역서 검산·롤업·판 비교
-- `crates/arch_reality` — SVG 도면 정리와 면적 계산
-- `crates/arch_pdf_boq` — PDF 내역서 읽기
-- `crates/arch_evidence` — 결과 묶음의 해시 증빙
-- `crates/estimate_*`, `crates/xlsx_*` — 내역서 시트 해석과 XLSX 읽기
-- `crates/pydecimal`, `crates/pytext` — 원래 파이썬 구현과 같은 결과를 내는 10진수·글 처리
-- `crates/parity`, `parity/` — 원래 파이썬 참조 코드와 결과를 바이트 단위로 견주는 틀(파이썬 참조 코드는 이 저장소에 없습니다)
-- `docs/spec` — 설계 문서
+<details>
+<summary><strong>소스 코드 둘러보기</strong></summary>
+
+- [웹 작업대](crates/arch_web) · [내역서 검산과 판 비교](crates/arch_boq) · [도면과 면적](crates/arch_reality)
+- [PDF 내역서](crates/arch_pdf_boq) · [결과 증빙](crates/arch_evidence) · [브라우저용 계산](crates/arch_wasm_boq)
+- [시트 해석](crates/estimate_sheet) · [XLSX 읽기](crates/xlsx_read) · [10진수 계산](crates/pydecimal) · [문자열 처리](crates/pytext)
+- [동등성 검사](crates/parity) · [비교 자료](parity) · [설계 문서](docs/spec)
+
+원본 파이썬 참조 구현은 이 저장소에 포함되지 않습니다. 워크스페이스의 Rust 코드는 `unsafe_code = "forbid"` 설정을 사용합니다.
+
+</details>
+
+<a id="license"></a>
 
 ## 라이선스
 
-`MIT OR Apache-2.0` 중 하나를 골라 쓸 수 있습니다. [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE)를 보세요.
+ArchOS는 [MIT](LICENSE-MIT) 또는 [Apache 2.0](LICENSE-APACHE) 중 하나를 선택해 사용할 수 있습니다.
 
-포함된 [PDF.js](crates/arch_web/assets/pdfjs/LICENSE), [문자 맵](crates/arch_web/assets/pdfjs/cmaps/LICENSE), [표준 글꼴](crates/arch_web/assets/pdfjs/standard_fonts), [Pretendard](crates/arch_web/assets/report-fonts/Pretendard-LICENSE.txt)에는 각 배포 조건이 적용됩니다. [시연 도면의 원출처와 가공 내역](docs/demo/README.md)도 확인할 수 있습니다.
+포함된 [PDF.js](crates/arch_web/assets/pdfjs/LICENSE), [문자 맵](crates/arch_web/assets/pdfjs/cmaps/LICENSE), [표준 글꼴](crates/arch_web/assets/pdfjs/standard_fonts), [Pretendard](crates/arch_web/assets/report-fonts/Pretendard-LICENSE.txt)에는 각 배포 조건이 적용됩니다. [시연 도면과 음원의 출처](docs/demo/README.md) 및 [로고 안내](docs/demo/brand/brand-board.png)도 확인할 수 있습니다.
