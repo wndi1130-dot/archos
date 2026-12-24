@@ -3487,17 +3487,15 @@ fn parse_sidecar_config(own_port: u16) -> Result<Option<SidecarConfig>, String> 
 }
 
 /// An occupied port must name the port and how to change it; the raw OS bind error does not.
-fn bind_error(addr: SocketAddr, cause: &std::io::Error) -> std::io::Error {
-    std::io::Error::new(
-        cause.kind(),
-        format!("cannot listen on http://{addr}: {cause} (choose another port with --port N)"),
-    )
+fn bind_error(addr: SocketAddr, cause: &std::io::Error) -> String {
+    format!("cannot listen on http://{addr}: {cause} (choose another port with --port N)")
 }
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
-    let port = parse_port(&args).map_err(std::io::Error::other)?;
+    // Plain strings: `main` prints errors with Debug, which would wrap an io::Error in `Custom { .. }`.
+    let port = parse_port(&args)?;
     let session_token = generate_session_token()?;
     // Strictly loopback 127.0.0.1 only — never expose on 0.0.0.0.
     let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
@@ -3600,7 +3598,7 @@ mod tests {
             std::io::ErrorKind::AddrInUse,
             "Only one usage of each socket address is normally permitted",
         );
-        let message = bind_error(occupied, &cause).to_string();
+        let message = bind_error(occupied, &cause);
         assert!(message.contains("8770"), "{message}");
         assert!(message.contains("--port"), "{message}");
     }
