@@ -3,7 +3,8 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
 
-const dir = process.argv[2] || "D:/archos_target/wasm_parity_node";
+const target = process.env.CARGO_TARGET_DIR || path.join(import.meta.dirname, "..", "target");
+const dir = path.resolve(process.argv[2] || path.join(target, "wasm_parity_node"));
 const require = createRequire(import.meta.url);
 const wasm = require(path.join(dir, "archos_boq_node.js"));
 

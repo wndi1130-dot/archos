@@ -18,10 +18,16 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let out_dir = PathBuf::from(
-        std::env::args()
-            .nth(1)
-            .unwrap_or_else(|| "D:/archos_target/wasm_parity_node".to_owned()),
+    let out_dir = std::env::args().nth(1).map_or_else(
+        || {
+            std::env::var_os("CARGO_TARGET_DIR")
+                .map_or_else(
+                    || PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target")),
+                    PathBuf::from,
+                )
+                .join("wasm_parity_node")
+        },
+        PathBuf::from,
     );
     fs::create_dir_all(&out_dir)?;
 

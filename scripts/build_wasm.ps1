@@ -1,9 +1,11 @@
 $ErrorActionPreference = "Stop"
 $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
-if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = "D:\archos_target" }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
+if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path $repoRoot "target" }
+# A relative CARGO_TARGET_DIR must be anchored here so Join-Path below and cargo agree on the directory.
+if (-not [System.IO.Path]::IsPathRooted($env:CARGO_TARGET_DIR)) { $env:CARGO_TARGET_DIR = Join-Path $repoRoot $env:CARGO_TARGET_DIR }
 
 Write-Host "[1/4] Building arch_wasm_boq for wasm32-unknown-unknown (release)..."
 cargo build -p arch_wasm_boq --target wasm32-unknown-unknown --features wasm --release --jobs 2
