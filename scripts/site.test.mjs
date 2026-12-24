@@ -58,3 +58,8 @@ test("저장소를 비우면 현재 검토 판의 저장 시각도 지워짐",()
   ArchReview.markUnsaved(r);
   assert.deepEqual(r,{pdfId:"plan"});
 });
+test("WASM 빌드와 일치 확인이 만든 사람 PC의 드라이브 경로에 기대지 않음",async()=>{
+  for(const f of ["scripts/build_wasm.ps1","scripts/verify_wasm_parity.mjs","crates/arch_wasm_boq/examples/native_parity_dump.rs"]){
+    assert.doesNotMatch(await readFile(f,"utf8"),/["'][A-Za-z]:[\\/]/,f);
+  }
+});

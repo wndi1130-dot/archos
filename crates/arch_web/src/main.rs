@@ -3440,16 +3440,26 @@ fn build_router_with_sidecar(
     (router, agent_hub)
 }
 
-fn parse_port() -> u16 {
-    let args: Vec<String> = std::env::args().collect();
-    for pair in args.windows(2) {
-        if pair[0] == "--port"
-            && let Ok(p) = pair[1].parse::<u16>()
-        {
-            return p;
-        }
+/// Reads `--port N` / `--port=N` from the CLI args. First occurrence wins; 8770 when absent.
+fn parse_port(args: &[String]) -> Result<u16, String> {
+    let mut i = 0;
+    while i < args.len() {
+        let arg = &args[i];
+        let raw = if arg == "--port" {
+            i += 1;
+            args.get(i).map_or("", String::as_str)
+        } else if let Some(rest) = arg.strip_prefix("--port=") {
+            rest
+        } else {
+            i += 1;
+            continue;
+        };
+        // `--port 0` stays valid: the OS then picks a free loopback port.
+        return raw
+            .parse::<u16>()
+            .map_err(|_| format!("invalid --port '{raw}' (expected 0-65535)"));
     }
-    8770
+    Ok(8770)
 }
 
 fn parse_sidecar_config(own_port: u16) -> Result<Option<SidecarConfig>, String> {
@@ -3476,13 +3486,24 @@ fn parse_sidecar_config(own_port: u16) -> Result<Option<SidecarConfig>, String> 
     }))
 }
 
+/// An occupied port must name the port and how to change it; the raw OS bind error does not.
+fn bind_error(addr: SocketAddr, cause: &std::io::Error) -> std::io::Error {
+    std::io::Error::new(
+        cause.kind(),
+        format!("cannot listen on http://{addr}: {cause} (choose another port with --port N)"),
+    )
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let port = parse_port();
+    let args: Vec<String> = std::env::args().collect();
+    let port = parse_port(&args).map_err(std::io::Error::other)?;
     let session_token = generate_session_token()?;
     // Strictly loopback 127.0.0.1 only — never expose on 0.0.0.0.
     let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
-    let listener = tokio::net::TcpListener::bind(addr).await?;
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .map_err(|e| bind_error(addr, &e))?;
     let local = listener.local_addr()?;
     let sidecar = parse_sidecar_config(local.port()).map_err(std::io::Error::other)?;
     let sidecar_note = match &sidecar {
@@ -3532,6 +3553,57 @@ mod tests {
     use axum::body::Body;
     use http_body_util::BodyExt as _;
     use tower::ServiceExt as _;
+
+    #[test]
+    fn port_argument_is_parsed_or_rejected_before_startup() {
+        fn argv(args: &[&str]) -> Vec<String> {
+            args.iter().map(|a| (*a).to_owned()).collect()
+        }
+        let accepted: &[(&[&str], u16)] = &[
+            (&[], 8770),
+            (&["--port", "8790"], 8790),
+            (&["--port=8790"], 8790),
+            (&["--port", "0"], 0),
+            (&["--port=0"], 0),
+            (&["--sidecar-port", "8791", "--port", "8790"], 8790),
+            (&["--port=8790", "--sidecar-timeout-secs", "60"], 8790),
+            // Duplicate flags keep the first value, as before.
+            (&["--port", "8790", "--port", "8791"], 8790),
+            (&["--port=8790", "--port=8791"], 8790),
+        ];
+        for (args, expected) in accepted {
+            assert_eq!(parse_port(&argv(args)), Ok(*expected), "{args:?}");
+        }
+        let rejected: &[(&[&str], &str)] = &[
+            (&["--port"], ""),
+            (&["--port="], ""),
+            (&["--port", "abc"], "abc"),
+            (&["--port=abc"], "abc"),
+            (&["--port", "99999"], "99999"),
+            (&["--port", "-1"], "-1"),
+            // A missing value must not swallow the next flag and leave the port silently default.
+            (&["--port", "--sidecar-port", "8791"], "--sidecar-port"),
+        ];
+        for (args, raw) in rejected {
+            assert_eq!(
+                parse_port(&argv(args)),
+                Err(format!("invalid --port '{raw}' (expected 0-65535)")),
+                "{args:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn occupied_port_error_names_the_port_and_the_flag() {
+        let occupied = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8770);
+        let cause = std::io::Error::new(
+            std::io::ErrorKind::AddrInUse,
+            "Only one usage of each socket address is normally permitted",
+        );
+        let message = bind_error(occupied, &cause).to_string();
+        assert!(message.contains("8770"), "{message}");
+        assert!(message.contains("--port"), "{message}");
+    }
 
     #[test]
     fn base64_decoder_enforces_strict_rfc4648_padding() -> Result<(), Box<dyn std::error::Error>> {
